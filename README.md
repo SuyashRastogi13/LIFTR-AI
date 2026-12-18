@@ -4,6 +4,8 @@ An AI-powered personal fitness platform. Track what you eat, your workouts, wate
 and body measurements, follow a weekly training plan, and ask an AI coach that reads
 your own logs for advice.
 
+**Live site:** https://liftr-ai.onrender.com (free plan: the first visit after a quiet spell takes about a minute to wake up)
+
 Built as a first-semester academic project with a React frontend, a Spring Boot
 backend and PostgreSQL.
 
