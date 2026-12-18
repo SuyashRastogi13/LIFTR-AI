@@ -36,6 +36,16 @@ spring:
             model: ${AI_MODEL:gemini-3.8-flash}
             temperature: 0.4
             max-output-tokens: 2048
+    # Spring AI retries failed AI calls. Its default (10 tries, waits growing to
+    # minutes) can keep a chat request hanging far past the browser's 60 s limit
+    # when Google is busy or a quota is hit. Two quick tries, then the coach
+    # falls back to the data-only answer.
+    retry:
+      max-attempts: 2
+      backoff:
+        initial-interval: 1s
+        multiplier: 2
+        max-interval: 4s
 
 server:
   port: ${PORT:8080}
