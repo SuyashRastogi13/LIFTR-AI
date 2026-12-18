@@ -1,4 +1,4 @@
-import { BarChart3, Droplets, GlassWater, Target, Trash2 } from 'lucide-react'
+import { BarChart3, Droplets, GlassWater, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { errorMessage } from '../api/client'
@@ -6,8 +6,10 @@ import { hydrationApi } from '../api/endpoints'
 import ChartCard from '../components/ChartCard'
 import { useChart } from '../components/chartTheme'
 import DateSwitcher from '../components/DateSwitcher'
-import { Button, Card, CardTitle, ErrorMessage, Field, Input, LoadingSpinner, PageHeader } from '../components/ui'
+import { Card, CardTitle, ErrorMessage, LoadingSpinner, PageHeader } from '../components/ui'
 import WaterTracker from '../components/WaterTracker'
+import HydrationGoalCard from '../components/HydrationGoalCard'
+import RemindersCard from '../components/RemindersCard'
 import { addDays, isoDate, ml, num, shortDate, time } from '../utils/format'
 
 /** Water logged on a past day is stamped at midday; today uses the current time. */
@@ -18,14 +20,12 @@ export default function Hydration() {
   const [date, setDate] = useState(isoDate())
   const [day, setDay] = useState(null)
   const [history, setHistory] = useState([])
-  const [goal, setGoal] = useState('')
   const [adding, setAdding] = useState(false)
-  const [savingGoal, setSavingGoal] = useState(false)
   const [error, setError] = useState('')
 
   const load = useCallback(() => {
     setError('')
-    hydrationApi.daily(date).then((d) => { setDay(d); setGoal(String(d.goalMl)) }).catch((e) => setError(errorMessage(e)))
+    hydrationApi.daily(date).then(setDay).catch((e) => setError(errorMessage(e)))
     hydrationApi.history(addDays(isoDate(), -13), isoDate()).then(setHistory).catch(() => {})
   }, [date])
 
@@ -52,24 +52,11 @@ export default function Hydration() {
     }
   }
 
-  const saveGoal = async (e) => {
-    e.preventDefault()
-    setSavingGoal(true)
-    try {
-      await hydrationApi.setGoal(Number(goal))
-      load()
-    } catch (err) {
-      setError(errorMessage(err, 'Goal must be between 500 and 8000 ml.'))
-    } finally {
-      setSavingGoal(false)
-    }
-  }
-
   const chartData = history.map((d) => ({ date: shortDate(d.date), litres: d.totalMl / 1000 }))
 
   return (
     <div className="space-y-6">
-      <PageHeader icon={Droplets} tone="water" title="Hydration" subtitle="Tap to log a drink. Set a goal that suits your day." />
+      <PageHeader icon={Droplets} tone="water" title="Hydration" subtitle="Tap to log a drink. Set a goal that suits you, or use one worked out from your weight." />
       <DateSwitcher date={date} onChange={setDate} />
       <ErrorMessage message={error} onRetry={load} />
 
@@ -94,7 +81,7 @@ export default function Hydration() {
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+      <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-start">
         <ChartCard title="Last 14 days" icon={BarChart3} tone="water" subtitle="Litres per day · dashed line is your goal" isEmpty={chartData.every((d) => d.litres === 0)} empty="Your hydration history will appear here.">
           <div className="h-56"><ResponsiveContainer>
             <BarChart data={chartData} margin={{ left: -16, right: 8 }}>
@@ -107,15 +94,10 @@ export default function Hydration() {
             </BarChart>
           </ResponsiveContainer></div>
         </ChartCard>
-        <Card accent="brand">
-          <CardTitle icon={Target} tone="brand" title="Daily goal" />
-          <p className="text-sm text-ink-300">Needs change with heat, training and diet. Pick a number that’s comfortable; more isn’t always better.</p>
-          <form onSubmit={saveGoal} className="mt-4 flex items-end gap-2">
-            <Field label="Goal (ml)" className="flex-1"><Input type="number" min="500" max="8000" step="50" value={goal} onChange={(e) => setGoal(e.target.value)} /></Field>
-            <Button type="submit" loading={savingGoal}>Save</Button>
-          </form>
-          <p className="mt-4 text-xs text-ink-400">Reminders aren’t part of this version.</p>
-        </Card>
+        <div className="space-y-6">
+          {day && <HydrationGoalCard goalMl={day.goalMl} onChanged={load} />}
+          <RemindersCard />
+        </div>
       </div>
     </div>
   )

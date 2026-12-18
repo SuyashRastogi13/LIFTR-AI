@@ -3,6 +3,7 @@ import Navbar from '../components/Navbar'
 import Sidebar from '../components/Sidebar'
 import { LoadingSpinner } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
+import { useWaterReminders } from '../hooks/reminders'
 
 /**
  * Layout for logged-in pages, and the route guard:
@@ -12,6 +13,8 @@ import { useAuth } from '../context/AuthContext'
 export default function AppLayout() {
   const { user, loading } = useAuth()
   const location = useLocation()
+  // Hooks must run on every render, so this sits above the early returns.
+  useWaterReminders(Boolean(user?.profileCompleted))
 
   if (loading) return <LoadingSpinner className="min-h-screen" />
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />

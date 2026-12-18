@@ -18,10 +18,13 @@ backend and PostgreSQL.
 | **Nutrition** | Search 58 common foods or add a custom one, log by meal and servings, edit or delete entries, see daily totals against targets and a 14-day chart. |
 | **Workouts** | Log sessions with exercises, sets, reps and weight from a 45-exercise library. History, personal records, weekly stats and a training streak. |
 | **Plans** | Build a weekly plan, start from one of three templates, or generate one with AI. The active plan shows as "today's workout" and can be marked done in one click. |
-| **Hydration** | Quick-add water, daily goal, 7-day history. |
-| **Progress** | Weight and body measurements over a week, month, quarter or all time. |
+| **Hydration** | Quick-add water, daily goal, 14-day history. Turn on "I take creatine" and the app suggests a goal from your body weight (35 ml per kg, plus about 750 ml with creatine), which you can use or change. Optional reminders to drink. |
+| **Meal ideas** | Three meal ideas that fit what's left of today's calories and protein and your diet preference. You choose whether to log one. |
+| **Progress** | Weight and body measurements over a week, month, quarter or all time. Compare any two periods (this week vs last, this month vs last, or your own dates). |
 | **Dashboard** | Today's numbers, today's workout, recent activity and four charts. |
-| **AI Coach** | Chat that uses your profile and last 7 days of logs, plus an AI plan generator that returns an editable draft. |
+| **AI Coach** | Chat that uses your profile and last 7 days of logs, with saved chats you can reopen or delete, plus an AI plan generator that returns an editable draft. |
+| **Admin** | Users listed in `ADMIN_EMAILS` get an Admin page: app stats, edit the shared food list, and make other users admins. |
+| **Install and extension** | Install LIFTR as an app (PWA) from the browser. A Chrome extension in `extension/` logs water or a food and shows today's totals from the toolbar. |
 
 <table>
 <tr>
@@ -31,6 +34,14 @@ backend and PostgreSQL.
 <tr>
 <td><img src="docs/screenshots/workouts.png" alt="Workouts page"></td>
 <td><img src="docs/screenshots/landing.png" alt="Landing page"></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/meals.png" alt="Meal ideas page"></td>
+<td><img src="docs/screenshots/hydration.png" alt="Hydration page with creatine goal"></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/coach.png" alt="AI Coach with saved chats"></td>
+<td><img src="docs/screenshots/extension.png" alt="Browser extension popup" width="260"></td>
 </tr>
 </table>
 
@@ -129,10 +140,11 @@ response shapes are in Swagger when running locally.
 | Nutrition | `GET /api/foods?query=`, `POST`/`PUT`/`DELETE /api/nutrition/entries`, `GET /api/nutrition/daily`, `GET /api/nutrition/history` |
 | Workouts | `GET /api/exercises`, `GET`/`POST`/`PUT`/`DELETE /api/workouts`, `GET /api/workouts/personal-records`, `GET /api/workouts/stats`, `GET /api/workouts/exercises/{id}/history` |
 | Plans | `GET /api/workout-plans/templates`, `GET`/`POST`/`PUT`/`DELETE /api/workout-plans`, `POST /api/workout-plans/{id}/complete` |
-| Hydration | `POST`/`DELETE /api/hydration/entries`, `GET /api/hydration/daily`, `GET /api/hydration/history`, `PUT /api/hydration/goal` |
-| Progress | `POST`/`PUT`/`DELETE /api/progress`, `GET /api/progress/history?range=` |
+| Hydration | `POST`/`DELETE /api/hydration/entries`, `GET /api/hydration/daily`, `GET /api/hydration/history`, `PUT /api/hydration/goal`, `GET /api/hydration/goal-suggestion`, `PUT /api/hydration/creatine` |
+| Progress | `POST`/`PUT`/`DELETE /api/progress`, `GET /api/progress/history?range=`, `GET /api/progress/compare?aFrom=&aTo=&bFrom=&bTo=` |
 | Dashboard | `GET /api/dashboard/summary` |
-| AI | `GET /api/ai/status`, `POST /api/ai/chat`, `POST /api/ai/workout-plan` |
+| AI | `GET /api/ai/status`, `POST /api/ai/chat`, `GET`/`DELETE /api/ai/conversations[/{id}]`, `POST /api/ai/meal-ideas`, `POST /api/ai/workout-plan` |
+| Admin | `GET /api/admin/stats`, `GET /api/admin/users`, `PUT /api/admin/users/{id}/role`, `GET`/`POST`/`PUT`/`DELETE /api/admin/foods` (ADMIN role only) |
 
 Errors always come back in one shape:
 `{"status": 400, "error": "...", "message": "...", "fields": {...}, "timestamp": "..."}`.
@@ -154,11 +166,11 @@ Step-by-step guide for Neon, Render and Vercel: [docs/DEPLOYMENT.md](docs/DEPLOY
 ## Known limits
 
 - Food values are typical estimates; brands and recipes vary.
-- Chat history isn't saved on the server; it lasts while the Coach page is open.
+- Water reminders work while LIFTR is open in a tab or installed as an app; they aren't push notifications.
+- The extension isn't on the Chrome Web Store; load it unpacked (see `extension/README.md`).
 - Rate limits are kept in memory, so they reset when the server restarts (fine for one instance).
 - The free Render plan sleeps when idle, so the first request after a break is slow.
 
 ## Ideas for later
 
-Browser extension for quick logging, installable PWA, saved chat history, reminders,
-barcode scanning, and comparing any two date ranges.
+Barcode scanning, push notifications when the app is closed, and publishing the extension.

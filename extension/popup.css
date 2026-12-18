@@ -1,0 +1,59 @@
+/* Same look as the website: white cards, coloured top strips, soft shadows. */
+:root {
+  --bg: #f2f5f4; --card: #fff; --border: #e3e8ec; --text: #141b24; --muted: #6b7684;
+  --brand: #047857; --water: #0891b2; --energy: #ea580c; --red: #b91c1c;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0f1316; --card: #171c20; --border: #2a3137; --text: #e7ebee; --muted: #8a949e;
+          --brand: #34d399; --water: #22d3ee; --energy: #fb923c; --red: #fca5a5; }
+}
+* { box-sizing: border-box; }
+body { width: 340px; margin: 0; padding: 12px; background: var(--bg); color: var(--text); font-size: 13px; }
+[hidden] { display: none !important; }
+.top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.brand { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 15px; }
+.brand span { color: var(--brand); }
+.card { background: var(--card); border: 1px solid var(--border); border-top-width: 4px; border-radius: 14px;
+        padding: 12px; margin-bottom: 10px; box-shadow: 0 1px 2px rgb(15 23 42 / .04), 0 8px 20px -10px rgb(15 23 42 / .18); }
+.accent-brand { border-top-color: var(--brand); }
+.accent-water { border-top-color: var(--water); }
+.accent-energy { border-top-color: var(--energy); }
+h1 { font-size: 16px; margin: 0 0 2px; }
+.muted { color: var(--muted); margin: 0 0 8px; }
+.small { font-size: 11px; margin: 6px 0 0; }
+.hello { margin: 0 0 8px; font-weight: 600; }
+label { display: block; font-size: 12px; font-weight: 500; margin-top: 8px; }
+input, select { width: 100%; margin-top: 4px; padding: 7px 9px; border: 1px solid var(--border); border-radius: 9px;
+                background: var(--bg); color: var(--text); font: inherit; }
+input:focus, select:focus { outline: 2px solid var(--brand); outline-offset: -1px; }
+details { margin-top: 8px; color: var(--muted); }
+summary { cursor: pointer; font-size: 12px; }
+button, a.block { font: inherit; cursor: pointer; }
+.primary { display: block; width: 100%; margin-top: 10px; padding: 9px; border: 0; border-radius: 10px;
+           background: var(--brand); color: #fff; font-weight: 600; text-align: center; text-decoration: none; }
+.primary:disabled { opacity: .6; cursor: default; }
+.outline { flex: 1; padding: 6px 0; border: 1px solid var(--border); border-radius: 9px; background: var(--card); color: var(--text); }
+.outline:hover { border-color: var(--water); color: var(--water); }
+.link { border: 0; background: none; color: var(--muted); text-decoration: underline; }
+.row { display: flex; align-items: center; gap: 10px; }
+.grow { flex: 1; }
+.tile { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-size: 16px;
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / .7), 0 4px 10px -5px rgb(0 0 0 / .3); }
+.tile.water { background: color-mix(in oklab, var(--water) 18%, transparent); }
+.tile.energy { background: color-mix(in oklab, var(--energy) 18%, transparent); }
+.label { margin: 0; color: var(--muted); font-size: 11px; }
+.value { margin: 0; font-weight: 700; font-size: 16px; }
+.pct { margin: 0; font-weight: 700; }
+.water-text { color: var(--water); } .energy-text { color: var(--energy); }
+.bar { height: 8px; margin-top: 8px; border-radius: 99px; background: var(--border); overflow: hidden; }
+.fill { height: 100%; width: 0; border-radius: 99px; transition: width .3s; }
+.water-bg { background: var(--water); } .energy-bg { background: var(--energy); }
+.buttons { display: flex; gap: 6px; margin-top: 10px; }
+.results { list-style: none; margin: 4px 0 0; padding: 0; max-height: 150px; overflow-y: auto; }
+.results li button { width: 100%; display: flex; justify-content: space-between; gap: 8px; padding: 6px 8px; border: 0;
+                     border-radius: 8px; background: none; color: var(--text); text-align: left; }
+.results li button:hover { background: var(--bg); }
+.results small { color: var(--muted); white-space: nowrap; }
+.error { color: var(--red); margin: 8px 0 0; }
+.status { min-height: 16px; margin: 0 0 4px; color: var(--brand); font-weight: 500; }

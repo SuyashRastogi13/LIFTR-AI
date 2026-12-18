@@ -4,6 +4,7 @@ import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YA
 import { errorMessage, fieldErrors } from '../api/client'
 import { progressApi } from '../api/endpoints'
 import ChartCard from '../components/ChartCard'
+import CompareCard from '../components/CompareCard'
 import { useChart } from '../components/chartTheme'
 import DashboardCard from '../components/DashboardCard'
 import { Button, Card, ConfirmationDialog, EmptyState, ErrorMessage, Field, Input, LoadingSpinner, Modal, PageHeader, Tabs } from '../components/ui'
@@ -164,6 +165,8 @@ export default function Progress() {
           </Card>
         </>
       )}
+
+      <CompareCard />
 
       <Modal open={editing !== undefined} title={editing ? 'Edit entry' : 'Add progress entry'} onClose={() => setEditing(undefined)}>
         {editing !== undefined && <ProgressForm key={editing?.id ?? 'new'} entry={editing} onSaved={() => { setEditing(undefined); load() }} />}

@@ -11,6 +11,8 @@ const Dashboard = lazy(() => import('./pages/Dashboard'))
 const Hydration = lazy(() => import('./pages/Hydration'))
 const Landing = lazy(() => import('./pages/Landing'))
 const Login = lazy(() => import('./pages/Login'))
+const Meals = lazy(() => import('./pages/Meals'))
+const Admin = lazy(() => import('./pages/Admin'))
 const Nutrition = lazy(() => import('./pages/Nutrition'))
 const Onboarding = lazy(() => import('./pages/Onboarding'))
 const Plans = lazy(() => import('./pages/Plans'))
@@ -42,6 +44,8 @@ export default function App() {
             <Route path="/progress" element={<Progress />} />
             <Route path="/coach" element={<Coach />} />
             <Route path="/settings" element={<Settings />} />
+            <Route path="/meals" element={<Meals />} />
+            <Route path="/admin" element={<Admin />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />

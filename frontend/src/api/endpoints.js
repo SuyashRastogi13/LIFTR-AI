@@ -59,6 +59,8 @@ export const hydrationApi = {
   add: (body) => data(api.post('/api/hydration/entries', body)),
   remove: (id) => data(api.delete(`/api/hydration/entries/${id}`)),
   setGoal: (goalMl) => data(api.put('/api/hydration/goal', { goalMl })),
+  goalSuggestion: () => data(api.get('/api/hydration/goal-suggestion')),
+  setCreatine: (takesCreatine) => data(api.put('/api/hydration/creatine', { takesCreatine })),
 }
 
 export const progressApi = {
@@ -66,6 +68,7 @@ export const progressApi = {
   create: (body) => data(api.post('/api/progress', body)),
   update: (id, body) => data(api.put(`/api/progress/${id}`, body)),
   remove: (id) => data(api.delete(`/api/progress/${id}`)),
+  compare: (a, b) => data(api.get('/api/progress/compare', { params: { aFrom: a.from, aTo: a.to, bFrom: b.from, bTo: b.to } })),
 }
 
 export const dashboardApi = {
@@ -76,6 +79,21 @@ export const dashboardApi = {
 const AI_TIMEOUT = 60000
 export const aiApi = {
   status: () => data(api.get('/api/ai/status')),
-  chat: (message, history) => data(api.post('/api/ai/chat', { message, history }, { timeout: AI_TIMEOUT })),
+  // conversationId continues a saved chat; leave it out to start a new one.
+  chat: (message, conversationId) => data(api.post('/api/ai/chat', { message, conversationId }, { timeout: AI_TIMEOUT })),
+  conversations: () => data(api.get('/api/ai/conversations')),
+  conversation: (id) => data(api.get(`/api/ai/conversations/${id}`)),
+  deleteConversation: (id) => data(api.delete(`/api/ai/conversations/${id}`)),
+  mealIdeas: (mealType, note) => data(api.post('/api/ai/meal-ideas', { mealType, note }, { timeout: AI_TIMEOUT })),
   generatePlan: (body) => data(api.post('/api/ai/workout-plan', body, { timeout: AI_TIMEOUT })),
+}
+
+export const adminApi = {
+  stats: () => data(api.get('/api/admin/stats')),
+  users: () => data(api.get('/api/admin/users')),
+  setRole: (id, role) => data(api.put(`/api/admin/users/${id}/role`, { role })),
+  foods: (query) => data(api.get('/api/admin/foods', { params: { query } })),
+  createFood: (body) => data(api.post('/api/admin/foods', body)),
+  updateFood: (id, body) => data(api.put(`/api/admin/foods/${id}`, body)),
+  deleteFood: (id) => data(api.delete(`/api/admin/foods/${id}`)),
 }

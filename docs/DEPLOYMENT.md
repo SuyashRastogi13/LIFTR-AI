@@ -44,7 +44,8 @@ after that takes up to a minute while it wakes up. Open the health URL a minute 
 ## 4. Connect them
 
 Back in Render, set `CORS_ALLOWED_ORIGINS` to your Vercel URL, e.g. `https://liftr-ai.vercel.app`
-(comma-separate several). Save; Render redeploys. Without this, the browser blocks API calls.
+(comma-separate several). Add `chrome-extension://*` too if you'll use the browser extension.
+Save; Render redeploys. Without this, the browser blocks API calls.
 
 ## Checking it works
 
@@ -63,5 +64,7 @@ Back in Render, set `CORS_ALLOWED_ORIGINS` to your Vercel URL, e.g. `https://lif
 | `GEMINI_API_KEY` | Render | no | turns on AI |
 | `AI_MODEL` | Render | no | default `gemini-3.8-flash` |
 | `AI_REQUESTS_PER_HOUR` | Render | no | default 20 per user |
+| `AI_TIMEOUT` | Render | no | default `40s`; after this the coach falls back to your logs |
+| `ADMIN_EMAILS` | Render | no | comma-separated emails that get the Admin page |
 | `JWT_EXPIRATION_MINUTES` | Render | no | default 1440 (1 day) |
 | `VITE_API_BASE_URL` | Vercel | yes | Render URL |

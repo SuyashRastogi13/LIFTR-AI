@@ -2,7 +2,9 @@ import { Settings as SettingsIcon } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { errorMessage, fieldErrors } from '../api/client'
 import { fitnessApi, userApi } from '../api/endpoints'
+import { ExtensionCard, InstallCard } from '../components/InstallCard'
 import ProfileForm from '../components/ProfileForm'
+import RemindersCard from '../components/RemindersCard'
 import { Button, Card, ErrorMessage, Field, Input, LoadingSpinner, PageHeader, Tabs } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { num } from '../utils/format'
@@ -157,8 +159,8 @@ export default function Settings() {
 
   return (
     <div className="space-y-6">
-      <PageHeader icon={SettingsIcon} tone="brand" title="Settings" subtitle="Your profile, targets and account." />
-      <Tabs value={tab} onChange={setTab} options={[{ value: 'profile', label: 'Profile' }, { value: 'targets', label: 'Targets' }, { value: 'account', label: 'Account' }]} />
+      <PageHeader icon={SettingsIcon} tone="brand" title="Settings" subtitle="Your profile, targets, app and account." />
+      <Tabs value={tab} onChange={setTab} options={[{ value: 'profile', label: 'Profile' }, { value: 'targets', label: 'Targets' }, { value: 'app', label: 'App & reminders' }, { value: 'account', label: 'Account' }]} />
       <ErrorMessage message={error} onRetry={load} />
 
       {tab === 'profile' && (!profile ? <LoadingSpinner /> : (
@@ -172,6 +174,14 @@ export default function Settings() {
         <div className="space-y-6">
           <Calculations calc={calc} />
           {targets ? <TargetsForm key={targets.calories + '-' + targets.waterMl} targets={targets} onSaved={setTargets} /> : <LoadingSpinner />}
+        </div>
+      )}
+
+      {tab === 'app' && (
+        <div className="grid max-w-4xl gap-6 md:grid-cols-2">
+          <InstallCard />
+          <RemindersCard />
+          <ExtensionCard />
         </div>
       )}
 

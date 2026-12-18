@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>LIFTR AI</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><img src="icons/icon-32.png" alt="" width="22" height="22" /> LIFTR <span>AI</span></div>
+    <button id="logout" class="link" hidden>Log out</button>
+  </header>
+
+  <!-- Sign in -->
+  <section id="login-view" hidden>
+    <form id="login-form" class="card accent-brand" novalidate>
+      <h1>Sign in</h1>
+      <p class="muted">Use your LIFTR account.</p>
+      <label>Email<input id="email" type="email" autocomplete="email" required /></label>
+      <label>Password<input id="password" type="password" autocomplete="current-password" required /></label>
+      <details>
+        <summary>Server</summary>
+        <label>API address<input id="server" type="url" placeholder="http://localhost:8080" /></label>
+        <label>Website address<input id="app-url" type="url" placeholder="http://localhost:5173" /></label>
+      </details>
+      <p id="login-error" class="error" role="alert" hidden></p>
+      <button class="primary" type="submit" id="login-btn">Sign in</button>
+    </form>
+  </section>
+
+  <!-- Today -->
+  <section id="main-view" hidden>
+    <p class="hello" id="hello"></p>
+
+    <div class="card accent-water">
+      <div class="row">
+        <div class="tile water">💧</div>
+        <div class="grow">
+          <p class="label">Water today</p>
+          <p class="value" id="water-value">–</p>
+        </div>
+        <p class="pct water-text" id="water-pct"></p>
+      </div>
+      <div class="bar"><div id="water-bar" class="fill water-bg"></div></div>
+      <div class="buttons">
+        <button class="outline" data-ml="250">+ 250 ml</button>
+        <button class="outline" data-ml="500">+ 500 ml</button>
+        <button class="outline" data-ml="750">+ 750 ml</button>
+      </div>
+    </div>
+
+    <div class="card accent-energy">
+      <div class="row">
+        <div class="tile energy">🍽️</div>
+        <div class="grow">
+          <p class="label">Calories today</p>
+          <p class="value" id="kcal-value">–</p>
+        </div>
+        <p class="pct energy-text" id="kcal-pct"></p>
+      </div>
+      <div class="bar"><div id="kcal-bar" class="fill energy-bg"></div></div>
+      <p class="muted small" id="protein-line"></p>
+      <label class="meal">Meal
+        <select id="meal-type">
+          <option value="BREAKFAST">Breakfast</option>
+          <option value="LUNCH">Lunch</option>
+          <option value="DINNER">Dinner</option>
+          <option value="SNACK">Snack</option>
+        </select>
+      </label>
+      <label class="search">Quick log
+        <input id="food-search" type="search" placeholder="Search foods, e.g. paneer" autocomplete="off" />
+      </label>
+      <ul id="food-results" class="results"></ul>
+    </div>
+
+    <p id="status" class="status" role="status"></p>
+    <a id="open-app" class="primary block" target="_blank" rel="noopener">Open LIFTR</a>
+  </section>
+
+  <script src="popup.js"></script>
+</body>
+</html>

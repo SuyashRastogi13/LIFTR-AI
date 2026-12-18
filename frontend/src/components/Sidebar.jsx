@@ -6,9 +6,12 @@ import ThemeToggle from './ThemeToggle'
 import { navItems } from './navItems'
 
 export function NavList({ onNavigate }) {
+  const { user } = useAuth()
+  // Hiding the Admin link is only for tidiness; the backend is what actually blocks non-admins.
+  const items = navItems.filter((i) => !i.adminOnly || user?.role === 'ADMIN')
   return (
     <nav className="flex flex-col gap-1" aria-label="Main">
-      {navItems.map(({ to, label, icon: Icon }) => (
+      {items.map(({ to, label, icon: Icon }) => (
         <NavLink key={to} to={to} onClick={onNavigate}
           className={({ isActive }) => `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors ${
             isActive ? 'bg-brand-400 font-medium text-white shadow-sm shadow-brand-500/20 dark:text-ink-950' : 'text-ink-300 hover:bg-ink-800 hover:text-ink-100'}`}>

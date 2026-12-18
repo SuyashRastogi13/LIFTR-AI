@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "LIFTR AI",
+  "short_name": "LIFTR",
+  "version": "1.0.0",
+  "description": "Log water and quick meals to LIFTR AI and see today's totals from your toolbar.",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "LIFTR AI",
+    "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" }
+  },
+  "icons": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" },
+  "permissions": ["storage"]
+}

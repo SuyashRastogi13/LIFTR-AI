@@ -37,7 +37,7 @@ export default function WaterTracker({ totalMl, goalMl, onAdd, adding }) {
         <p className="text-sm text-ink-300">{totalMl >= goalMl ? 'Goal reached for today.' : `${ml(goalMl - totalMl)} to go.`}</p>
         <div className="grid grid-cols-3 gap-2">
           {[150, 250, 500].map((n) => (
-            <Button key={n} variant="secondary" onClick={() => onAdd(n)} disabled={adding}><Plus className="h-4 w-4" />{n} ml</Button>
+            <Button key={n} variant="secondary" className="whitespace-nowrap max-sm:gap-1! max-sm:px-2!" onClick={() => onAdd(n)} disabled={adding}><Plus className="h-4 w-4" />{n} ml</Button>
           ))}
         </div>
         <form onSubmit={addCustom} className="flex gap-2">

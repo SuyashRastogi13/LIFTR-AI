@@ -1,14 +1,14 @@
-import { Bot, Loader2, Send, Sparkles, Trash2 } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { Bot, History, Loader2, Plus, Send, Sparkles, Trash2 } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { errorMessage, fieldErrors } from '../api/client'
 import { aiApi, userApi } from '../api/endpoints'
 import ChatMessage from '../components/ChatMessage'
 import PlanEditor from '../components/PlanEditor'
-import { Button, Card, ErrorMessage, Field, PageHeader, Select, Tabs, Textarea } from '../components/ui'
+import { Button, Card, ConfirmationDialog, ErrorMessage, Field, IconTile, LoadingSpinner, PageHeader, Select, Tabs, Textarea } from '../components/ui'
+import { isoDate, shortDate } from '../utils/format'
 
 const MAX_CHARS = 1000
-const HISTORY_TURNS = 8 // matches app.ai.max-history-turns on the backend
 const SUGGESTIONS = [
   'How am I doing this week?',
   'What should I train tomorrow?',
@@ -28,28 +28,99 @@ function StatusLine({ status }) {
   )
 }
 
+/** Saved chats, newest first. Selecting one loads it; "New chat" starts fresh. */
+function ChatList({ chats, activeId, onOpen, onNew, onDelete }) {
+  return (
+    <Card accent="brand" className="p-4">
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <h2 className="flex items-center gap-2 font-display font-semibold"><History className="h-4 w-4 text-brand-400" aria-hidden />Your chats</h2>
+        <Button size="sm" variant="secondary" onClick={onNew}><Plus className="h-4 w-4" />New</Button>
+      </div>
+      {chats === null ? <p className="text-sm text-ink-400">Loading…</p> : chats.length === 0 ? (
+        <p className="text-sm text-ink-400">Your chats are saved here so you can come back to them.</p>
+      ) : (
+        <ul className="max-h-48 space-y-1 overflow-y-auto lg:max-h-[52vh]">
+          {chats.map((c) => (
+            <li key={c.id} className={`group flex items-center gap-1 rounded-xl ${c.id === activeId ? 'bg-brand-400/10' : 'hover:bg-ink-800'}`}>
+              <button type="button" onClick={() => onOpen(c.id)} className="min-w-0 flex-1 px-3 py-2 text-left">
+                <span className={`block truncate text-sm ${c.id === activeId ? 'font-medium text-brand-400' : 'text-ink-100'}`}>{c.title}</span>
+                <span className="block text-[11px] text-ink-400">{shortDate(isoDate(new Date(c.updatedAt)))}</span>
+              </button>
+              <button type="button" onClick={() => onDelete(c)} aria-label={`Delete chat: ${c.title}`}
+                className="mr-1 rounded-lg p-1.5 text-ink-400 opacity-60 hover:bg-red-500/15 hover:text-red-300 group-hover:opacity-100">
+                <Trash2 className="h-3.5 w-3.5" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  )
+}
+
 function Chat({ onUsed }) {
-  // Chats aren't saved on the server (agreed v1 scope); they live only in this page.
+  // Chats are saved on the server. conversationId is null until the first answer of a new chat.
+  const [chats, setChats] = useState(null)
+  const [conversationId, setConversationId] = useState(null)
   const [messages, setMessages] = useState([])
   const [text, setText] = useState('')
   const [sending, setSending] = useState(false)
+  const [loadingChat, setLoadingChat] = useState(false)
+  const [toDelete, setToDelete] = useState(null)
   const [error, setError] = useState('')
   const endRef = useRef(null)
 
+  const loadChats = useCallback(() => aiApi.conversations().then(setChats).catch(() => setChats([])), [])
+  useEffect(() => { loadChats() }, [loadChats])
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }) }, [messages, sending])
+
+  const open = async (id) => {
+    if (sending) return
+    setError('')
+    setLoadingChat(true)
+    try {
+      const c = await aiApi.conversation(id)
+      setConversationId(c.id)
+      setMessages(c.messages.map((m) => ({ role: m.role === 'USER' ? 'USER' : 'ASSISTANT', content: m.content, fallback: m.fallback })))
+    } catch (err) {
+      setError(errorMessage(err))
+    } finally {
+      setLoadingChat(false)
+    }
+  }
+
+  const startNew = () => {
+    if (sending) return
+    setConversationId(null)
+    setMessages([])
+    setError('')
+  }
+
+  const confirmDelete = async () => {
+    try {
+      await aiApi.deleteConversation(toDelete.id)
+      if (toDelete.id === conversationId) startNew()
+      setToDelete(null)
+      loadChats()
+    } catch (err) {
+      setError(errorMessage(err))
+      setToDelete(null)
+    }
+  }
 
   const send = async (raw) => {
     const message = raw.trim()
     if (!message || sending) return
     if (message.length > MAX_CHARS) return setError(`Keep messages under ${MAX_CHARS} characters.`)
     setError('')
-    const history = messages.slice(-HISTORY_TURNS).map(({ role, content }) => ({ role, content }))
     setMessages((m) => [...m, { role: 'USER', content: message }])
     setText('')
     setSending(true)
     try {
-      const res = await aiApi.chat(message, history)
+      const res = await aiApi.chat(message, conversationId)
+      setConversationId(res.conversationId)
       setMessages((m) => [...m, { role: 'ASSISTANT', content: res.reply, fallback: res.fallback }])
+      loadChats()
     } catch (err) {
       // Put the text back so the user doesn't lose what they typed.
       setMessages((m) => m.slice(0, -1))
@@ -70,48 +141,49 @@ function Chat({ onUsed }) {
   }
 
   return (
-    <Card className="flex min-h-[60vh] flex-col p-0">
-      <div className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
-        {messages.length === 0 && (
-          <div className="py-8 text-center">
-            <p className="font-display text-lg text-ink-100">Ask about your training, food or recovery</p>
-            <p className="mt-1 text-sm text-ink-400">The coach reads your profile and the last 7 days of logs. It can’t change your data.</p>
-            <div className="mx-auto mt-5 flex max-w-xl flex-wrap justify-center gap-2">
-              {SUGGESTIONS.map((s) => (
-                <button key={s} type="button" onClick={() => send(s)}
-                  className="rounded-full border border-ink-600 px-3 py-1.5 text-sm text-ink-200 hover:border-brand-400 hover:text-brand-400">{s}</button>
-              ))}
+    <div className="grid gap-5 lg:grid-cols-[260px_1fr]">
+      <ChatList chats={chats} activeId={conversationId} onOpen={open} onNew={startNew} onDelete={setToDelete} />
+      <Card className="flex min-h-[60vh] flex-col p-0">
+        <div className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
+          {loadingChat && <LoadingSpinner label="Opening chat…" />}
+          {!loadingChat && messages.length === 0 && (
+            <div className="py-8 text-center">
+              <IconTile icon={Bot} tone="brand" size="lg" className="mx-auto mb-3" />
+              <p className="font-display text-lg text-ink-100">Ask about your training, food or recovery</p>
+              <p className="mt-1 text-sm text-ink-400">The coach reads your profile and the last 7 days of logs. It can’t change your data.</p>
+              <div className="mx-auto mt-5 flex max-w-xl flex-wrap justify-center gap-2">
+                {SUGGESTIONS.map((s) => (
+                  <button key={s} type="button" onClick={() => send(s)}
+                    className="rounded-full border border-ink-600 px-3 py-1.5 text-sm text-ink-200 hover:border-brand-400 hover:text-brand-400">{s}</button>
+                ))}
+              </div>
             </div>
+          )}
+          {!loadingChat && messages.map((m, i) => <ChatMessage key={i} {...m} />)}
+          {sending && (
+            <p className="flex items-center gap-2 pl-11 text-sm text-ink-400" role="status">
+              <Loader2 className="h-4 w-4 animate-spin text-brand-400" aria-hidden /> Coach is thinking…
+            </p>
+          )}
+          <div ref={endRef} />
+        </div>
+        <form className="border-t border-ink-700 p-3 sm:p-4" onSubmit={(e) => { e.preventDefault(); send(text) }}>
+          <ErrorMessage message={error} />
+          <div className="mt-2 flex items-end gap-2">
+            <Textarea rows={2} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={onKeyDown}
+              placeholder="Ask your coach…" aria-label="Message" maxLength={MAX_CHARS} className="resize-none" />
+            <Button type="submit" loading={sending} disabled={!text.trim()} aria-label="Send"><Send className="h-4 w-4" /></Button>
           </div>
-        )}
-        {messages.map((m, i) => <ChatMessage key={i} {...m} />)}
-        {sending && (
-          <p className="flex items-center gap-2 pl-11 text-sm text-ink-400" role="status">
-            <Loader2 className="h-4 w-4 animate-spin text-brand-400" aria-hidden /> Coach is thinking…
-          </p>
-        )}
-        <div ref={endRef} />
-      </div>
-      <form className="border-t border-ink-700 p-3 sm:p-4" onSubmit={(e) => { e.preventDefault(); send(text) }}>
-        <ErrorMessage message={error} />
-        <div className="mt-2 flex items-end gap-2">
-          <Textarea rows={2} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={onKeyDown}
-            placeholder="Ask your coach…" aria-label="Message" maxLength={MAX_CHARS} className="resize-none" />
-          <Button type="submit" loading={sending} disabled={!text.trim()} aria-label="Send"><Send className="h-4 w-4" /></Button>
-        </div>
-        <div className="mt-2 flex items-center justify-between text-xs text-ink-400">
-          <span>General guidance, not medical advice.</span>
-          <span className="flex items-center gap-3">
+          <div className="mt-2 flex items-center justify-between text-xs text-ink-400">
+            <span>General guidance, not medical advice. Chats are saved to your account.</span>
             <span>{text.length}/{MAX_CHARS}</span>
-            {messages.length > 0 && (
-              <button type="button" onClick={() => setMessages([])} className="inline-flex items-center gap-1 hover:text-ink-100">
-                <Trash2 className="h-3 w-3" aria-hidden /> Clear
-              </button>
-            )}
-          </span>
-        </div>
-      </form>
-    </Card>
+          </div>
+        </form>
+      </Card>
+      <ConfirmationDialog open={Boolean(toDelete)} title="Delete this chat?"
+        message={toDelete ? `“${toDelete.title}” and all its messages will be deleted.` : ''}
+        onConfirm={confirmDelete} onCancel={() => setToDelete(null)} />
+    </div>
   )
 }
 
@@ -161,7 +233,7 @@ function PlanGenerator({ onUsed }) {
   if (draft) {
     return (
       <Card>
-        <div className={`mb-5 rounded-xl px-3 py-2 text-sm ${draft.fallback ? 'border border-amber-400/30 bg-amber-400/10 text-amber-200' : 'border border-brand-400/30 bg-brand-400/10 text-brand-200'}`}>
+        <div className={`mb-5 rounded-xl px-3 py-2 text-sm ${draft.fallback ? 'border border-amber-400/30 bg-amber-400/10 text-amber-200' : 'border border-brand-400/30 bg-brand-400/10 text-brand-300'}`}>
           {draft.note}
         </div>
         <PlanEditor plan={draft.plan} onSaved={() => navigate('/plans')} />
