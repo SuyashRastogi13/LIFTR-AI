@@ -24,7 +24,8 @@ export default function FloatingStats({ variant = 'landing' }) {
     ? ['left-[8%] top-[10%] -rotate-6', 'right-[10%] top-[18%] rotate-3', 'left-[14%] top-[44%] rotate-2', 'right-[8%] top-[50%] -rotate-3']
     : ['left-[2%] top-[18%] -rotate-6', 'right-[3%] top-[12%] rotate-3', 'left-[6%] top-[62%] rotate-3', 'right-[5%] top-[58%] -rotate-3']
   return (
-    <div className="pointer-events-none absolute inset-0 hidden select-none lg:block" aria-hidden>
+    // Landing: only on wide screens (xl), so the tiles never touch the headline.
+    <div className={`pointer-events-none absolute inset-0 hidden select-none ${variant === 'auth' ? 'lg:block' : 'xl:block'}`} aria-hidden>
       <Tile className={spots[0]}>
         <p className="text-[11px] font-medium text-ink-400">Workouts this week</p>
         <div className="mt-2 flex h-10 items-end gap-1.5">
@@ -36,13 +37,19 @@ export default function FloatingStats({ variant = 'landing' }) {
         <p className="mt-1 font-display text-2xl font-semibold">82%</p>
         <div className="mt-2 h-1.5 rounded-full bg-ink-700"><div className="h-full w-[82%] rounded-full bg-energy" /></div>
       </Tile>
-      <Tile className={`${spots[2]} w-32`}>
+      <Tile className={spots[2]}>
         <p className="text-[11px] font-medium text-ink-400">Water</p>
-        <svg viewBox="0 0 48 48" className="mt-1 h-12 w-12 -rotate-90">
+        <div className="mt-1 flex items-center gap-3">
+        <svg viewBox="0 0 48 48" className="h-12 w-12 shrink-0 -rotate-90">
           <circle cx="24" cy="24" r="19" fill="none" strokeWidth="6" className="stroke-ink-700" />
           <circle cx="24" cy="24" r="19" fill="none" strokeWidth="6" strokeLinecap="round" className="stroke-water"
             strokeDasharray="119.4" strokeDashoffset="33" />
         </svg>
+          <div>
+            <p className="font-display text-lg font-semibold leading-tight">1.8 L</p>
+            <p className="text-[11px] text-ink-400">of 2.5 L</p>
+          </div>
+        </div>
       </Tile>
       <Tile className={spots[3]}>
         <p className="text-[11px] font-medium text-ink-400">Training streak</p>
