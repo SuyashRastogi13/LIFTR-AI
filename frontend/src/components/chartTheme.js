@@ -1,16 +1,39 @@
-// Shared Recharts styling so every chart looks the same.
-export const chart = {
-  lime: '#c6f432',
-  sky: '#38bdf8',
-  amber: '#fbbf24',
-  rose: '#fb7185',
-  grid: '#1f2226',
-  axis: '#6b7280',
-  tooltip: {
-    contentStyle: { background: '#16181b', border: '1px solid #2b2f34', borderRadius: 12, fontSize: 12, color: '#e5e7eb' },
-    labelStyle: { color: '#9ca3af' },
-    itemStyle: { color: '#e5e7eb' },
-    cursor: { fill: 'rgba(255,255,255,0.04)' },
+import { useMemo } from 'react'
+import { useTheme } from '../context/ThemeContext'
+
+// Recharts draws SVG and takes colours as props, so it can't read the CSS
+// variables directly. This hook hands each chart the palette for the current theme.
+const palettes = {
+  light: {
+    brand: '#10a372', sky: '#0ea5e9', amber: '#f59e0b', rose: '#f43f5e',
+    grid: '#e8edf1', axis: '#8a94a0',
+    tooltipBg: '#ffffff', tooltipBorder: '#e3e8ec', tooltipText: '#141b24', tooltipLabel: '#6b7684',
+    cursor: 'rgba(15,23,42,0.04)',
   },
-  tick: { fill: '#6b7280', fontSize: 12 },
+  dark: {
+    brand: '#34d399', sky: '#38bdf8', amber: '#fbbf24', rose: '#fb7185',
+    grid: '#262d33', axis: '#7d8792',
+    tooltipBg: '#1b2126', tooltipBorder: '#343c43', tooltipText: '#e7ebee', tooltipLabel: '#a4adb6',
+    cursor: 'rgba(255,255,255,0.04)',
+  },
+}
+
+// useMemo returns the same object until the theme changes, so charts don't
+// see "new" props on every render and replay their animation.
+export function useChart() {
+  const { theme } = useTheme()
+  return useMemo(() => build(palettes[theme] ?? palettes.light), [theme])
+}
+
+function build(p) {
+  return {
+    ...p,
+    tooltip: {
+      contentStyle: { background: p.tooltipBg, border: `1px solid ${p.tooltipBorder}`, borderRadius: 12, fontSize: 12, color: p.tooltipText, boxShadow: '0 4px 16px rgba(0,0,0,0.08)' },
+      labelStyle: { color: p.tooltipLabel },
+      itemStyle: { color: p.tooltipText },
+      cursor: { fill: p.cursor },
+    },
+    tick: { fill: p.axis, fontSize: 12 },
+  }
 }

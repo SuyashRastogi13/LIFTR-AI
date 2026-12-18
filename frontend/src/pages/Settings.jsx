@@ -7,7 +7,7 @@ import { useAuth } from '../context/AuthContext'
 import { num } from '../utils/format'
 
 function Saved({ show }) {
-  return show ? <span className="text-sm text-lime-400" role="status">Saved</span> : null
+  return show ? <span className="text-sm text-brand-400" role="status">Saved</span> : null
 }
 
 function Calculations({ calc }) {

@@ -31,7 +31,7 @@ export default function Login() {
 
   return (
     <AuthLayout title="Welcome back" subtitle="Log in to see today’s numbers."
-      footer={<>New to LIFTR AI? <Link to="/register" className="font-medium text-lime-400 hover:underline">Create an account</Link></>}>
+      footer={<>New to LIFTR AI? <Link to="/register" className="font-medium text-brand-400 hover:underline">Create an account</Link></>}>
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
         <ErrorMessage message={error} />
         <Field label="Email">

@@ -2,26 +2,73 @@
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/space-grotesk";
 
-/* Design tokens. Tailwind v4 turns each --color-* into utilities like bg-ink-900 or text-lime-400. */
+/* Dark mode is switched by a "dark" class on <html> (see ThemeContext). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Design tokens. Tailwind v4 turns each --color-* into utilities like bg-ink-900
+ * or text-brand-400, and those utilities read the CSS variable at runtime.
+ * So the whole app changes theme by swapping these values; no class names change.
+ *
+ * The "ink" scale is named by role, not by lightness:
+ *   950 page background · 900 cards · 800 inputs and inner rows · 700 borders, hover
+ *   600 strong borders · 400 muted text · 300 secondary text · 200 body text · 100 headings
+ * "brand" is the accent colour (buttons, links, active items).
+ *
+ * Light theme is the default; .dark below overrides it.
+ */
 @theme {
   --font-sans: "Inter Variable", system-ui, sans-serif;
   --font-display: "Space Grotesk Variable", "Inter Variable", sans-serif;
 
-  --color-ink-950: #0a0b0d;
-  --color-ink-900: #0e0f11;
-  --color-ink-800: #16181b;
-  --color-ink-700: #1f2226;
-  --color-ink-600: #2b2f34;
-  --color-ink-400: #6b7280;
-  --color-ink-300: #9ca3af;
-  --color-ink-100: #e5e7eb;
+  --color-ink-950: #f4f6f8;
+  --color-ink-900: #ffffff;
+  --color-ink-800: #f1f4f6;
+  --color-ink-700: #e3e8ec;
+  --color-ink-600: #d2d9df;
+  --color-ink-400: #6b7684;
+  --color-ink-300: #4b5563;
+  --color-ink-200: #374151;
+  --color-ink-100: #141b24;
 
-  --color-lime-300: #dbfb7a;
-  --color-lime-400: #c6f432;
-  --color-lime-500: #a8d61a;
+  /* Calm green, dark enough for white text on buttons (WCAG AA). */
+  --color-brand-200: #065f46;
+  --color-brand-300: #065f46;
+  --color-brand-400: #047857;
+  --color-brand-500: #064e3b;
+
+  /* Darker warning/error text so it stays readable on white. */
+  --color-red-200: #991b1b;
+  --color-red-300: #b91c1c;
+  --color-amber-200: #92400e;
+  --color-amber-300: #b45309;
 }
 
-html { color-scheme: dark; }
+/* Softer dark theme: deep slate instead of pure black, muted green instead of neon. */
+.dark {
+  --color-ink-950: #0f1316;
+  --color-ink-900: #151a1e;
+  --color-ink-800: #1b2126;
+  --color-ink-700: #262d33;
+  --color-ink-600: #343c43;
+  --color-ink-400: #7d8792;
+  --color-ink-300: #a4adb6;
+  --color-ink-200: #c8cfd5;
+  --color-ink-100: #e7ebee;
+
+  --color-brand-200: #a7f3d0;
+  --color-brand-300: #6ee7b7;
+  --color-brand-400: #34d399;
+  --color-brand-500: #10b981;
+
+  --color-red-200: #fecaca;
+  --color-red-300: #fca5a5;
+  --color-amber-200: #fde68a;
+  --color-amber-300: #fcd34d;
+}
+
+html { color-scheme: light; }
+html.dark { color-scheme: dark; }
 body {
-  @apply bg-ink-950 text-ink-100 font-sans antialiased;
+  @apply bg-ink-950 text-ink-100 font-sans antialiased transition-colors;
 }

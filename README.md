@@ -26,7 +26,7 @@ backend and PostgreSQL.
 <table>
 <tr>
 <td><img src="docs/screenshots/nutrition.png" alt="Nutrition page"></td>
-<td><img src="docs/screenshots/coach-chat.png" alt="AI coach chat"></td>
+<td><img src="docs/screenshots/dashboard-dark.png" alt="Dashboard in dark mode"></td>
 </tr>
 <tr>
 <td><img src="docs/screenshots/workouts.png" alt="Workouts page"></td>
@@ -36,7 +36,7 @@ backend and PostgreSQL.
 
 ## Tech stack
 
-- **Frontend:** React 19, Vite, Tailwind CSS v4, React Router, Axios, Recharts, Lucide icons
+- **Frontend:** React 19, Vite, Tailwind CSS v4 (light and dark themes), React Router, Axios, Recharts, Lucide icons
 - **Backend:** Java 21, Spring Boot 3.5, Spring Security with JWT (jjwt), Spring Data JPA, Flyway, Spring AI 1.1 (Google Gemini), springdoc OpenAPI
 - **Database:** PostgreSQL 16
 - **Tests:** JUnit 5, Mockito, MockMvc against a real PostgreSQL (72 tests)

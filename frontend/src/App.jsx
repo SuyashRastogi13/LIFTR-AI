@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { LoadingSpinner } from './components/ui'
 import { AuthProvider } from './context/AuthContext'
+import { ThemeProvider } from './context/ThemeContext'
 import AppLayout from './layouts/AppLayout'
 
 // lazy(): each page is downloaded only when first visited, so the first load is smaller.
@@ -20,6 +21,7 @@ const Workouts = lazy(() => import('./pages/Workouts'))
 
 export default function App() {
   return (
+    <ThemeProvider>
     <AuthProvider>
       <BrowserRouter>
         <Suspense fallback={<LoadingSpinner className="min-h-screen" />}>
@@ -47,5 +49,6 @@ export default function App() {
         </Suspense>
       </BrowserRouter>
     </AuthProvider>
+    </ThemeProvider>
   )
 }

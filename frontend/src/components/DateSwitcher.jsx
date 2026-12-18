@@ -14,7 +14,7 @@ export default function DateSwitcher({ date, onChange }) {
         onClick={() => onChange(addDays(date, 1))} aria-label="Next day">
         <ChevronRight className="h-4 w-4" />
       </button>
-      {date !== today && <button className="text-sm text-lime-400 hover:underline" onClick={() => onChange(today)}>Today</button>}
+      {date !== today && <button className="text-sm text-brand-400 hover:underline" onClick={() => onChange(today)}>Today</button>}
     </div>
   )
 }

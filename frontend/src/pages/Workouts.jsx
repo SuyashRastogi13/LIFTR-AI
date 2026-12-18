@@ -4,7 +4,7 @@ import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Too
 import { errorMessage } from '../api/client'
 import { workoutApi } from '../api/endpoints'
 import ChartCard from '../components/ChartCard'
-import { chart } from '../components/chartTheme'
+import { useChart } from '../components/chartTheme'
 import DashboardCard from '../components/DashboardCard'
 import WorkoutCard from '../components/WorkoutCard'
 import WorkoutForm from '../components/WorkoutForm'
@@ -14,6 +14,7 @@ import { longDate, num, shortDate, titleCase } from '../utils/format'
 const PAGE_SIZE = 10
 
 export default function Workouts() {
+  const chart = useChart()
   const [tab, setTab] = useState('history')
   const [page, setPage] = useState(0)
   const [list, setList] = useState(null)
@@ -104,9 +105,9 @@ export default function Workouts() {
                 <tr key={r.exerciseId} className="border-b border-ink-800 last:border-0">
                   <td className="p-4 font-medium">{r.exerciseName}</td>
                   <td className="p-4 text-ink-300">{titleCase(r.muscleGroup)}</td>
-                  <td className="p-4"><span className="font-semibold text-lime-400">{num(r.weightKg, 1)} kg</span> <span className="text-ink-400">× {r.reps}</span></td>
+                  <td className="p-4"><span className="font-semibold text-brand-400">{num(r.weightKg, 1)} kg</span> <span className="text-ink-400">× {r.reps}</span></td>
                   <td className="p-4 text-ink-300">{shortDate(r.achievedOn)}</td>
-                  <td className="p-4 text-right"><button className="text-xs text-lime-400 hover:underline" onClick={() => setHistoryFor(r)}>History</button></td>
+                  <td className="p-4 text-right"><button className="text-xs text-brand-400 hover:underline" onClick={() => setHistoryFor(r)}>History</button></td>
                 </tr>
               ))}
             </tbody>
@@ -123,7 +124,7 @@ export default function Workouts() {
                 <XAxis dataKey="week" tick={chart.tick} tickLine={false} axisLine={false} minTickGap={8} />
                 <YAxis allowDecimals={false} tick={chart.tick} tickLine={false} axisLine={false} />
                 <Tooltip {...chart.tooltip} labelFormatter={(l) => `Week of ${l}`} formatter={(v) => [v, 'Workouts']} />
-                <Bar dataKey="workouts" fill={chart.lime} radius={[6, 6, 0, 0]} maxBarSize={28} />
+                <Bar dataKey="workouts" fill={chart.brand} radius={[6, 6, 0, 0]} maxBarSize={28} />
               </BarChart>
             </ResponsiveContainer></div>
           </ChartCard>
@@ -134,7 +135,7 @@ export default function Workouts() {
                 <XAxis dataKey="week" tick={chart.tick} tickLine={false} axisLine={false} minTickGap={8} />
                 <YAxis tick={chart.tick} tickLine={false} axisLine={false} width={60} />
                 <Tooltip {...chart.tooltip} labelFormatter={(l) => `Week of ${l}`} formatter={(v) => [`${num(v)} kg`, 'Volume']} />
-                <Line type="monotone" dataKey="volume" stroke={chart.lime} strokeWidth={2.5} dot={{ r: 3, fill: chart.lime }} />
+                <Line type="monotone" dataKey="volume" stroke={chart.brand} strokeWidth={2.5} dot={{ r: 3, fill: chart.brand }} />
               </LineChart>
             </ResponsiveContainer></div>
           </ChartCard>

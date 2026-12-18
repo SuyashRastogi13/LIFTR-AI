@@ -79,7 +79,7 @@ function Chat({ onUsed }) {
             <div className="mx-auto mt-5 flex max-w-xl flex-wrap justify-center gap-2">
               {SUGGESTIONS.map((s) => (
                 <button key={s} type="button" onClick={() => send(s)}
-                  className="rounded-full border border-ink-600 px-3 py-1.5 text-sm text-ink-200 hover:border-lime-400 hover:text-lime-400">{s}</button>
+                  className="rounded-full border border-ink-600 px-3 py-1.5 text-sm text-ink-200 hover:border-brand-400 hover:text-brand-400">{s}</button>
               ))}
             </div>
           </div>
@@ -87,7 +87,7 @@ function Chat({ onUsed }) {
         {messages.map((m, i) => <ChatMessage key={i} {...m} />)}
         {sending && (
           <p className="flex items-center gap-2 pl-11 text-sm text-ink-400" role="status">
-            <Loader2 className="h-4 w-4 animate-spin text-lime-400" aria-hidden /> Coach is thinking…
+            <Loader2 className="h-4 w-4 animate-spin text-brand-400" aria-hidden /> Coach is thinking…
           </p>
         )}
         <div ref={endRef} />
@@ -161,7 +161,7 @@ function PlanGenerator({ onUsed }) {
   if (draft) {
     return (
       <Card>
-        <div className={`mb-5 rounded-xl px-3 py-2 text-sm ${draft.fallback ? 'border border-amber-400/30 bg-amber-400/10 text-amber-200' : 'border border-lime-400/30 bg-lime-400/10 text-lime-200'}`}>
+        <div className={`mb-5 rounded-xl px-3 py-2 text-sm ${draft.fallback ? 'border border-amber-400/30 bg-amber-400/10 text-amber-200' : 'border border-brand-400/30 bg-brand-400/10 text-brand-200'}`}>
           {draft.note}
         </div>
         <PlanEditor plan={draft.plan} onSaved={() => navigate('/plans')} />
@@ -188,7 +188,7 @@ function PlanGenerator({ onUsed }) {
           <legend className="mb-1.5 text-sm font-medium text-ink-100">Equipment you can use</legend>
           <div className="flex flex-wrap gap-2">
             {EQUIPMENT.map((e) => (
-              <label key={e.value} className={`cursor-pointer rounded-xl border px-3 py-1.5 text-sm ${form.equipment.includes(e.value) ? 'border-lime-400 bg-lime-400/10 text-lime-300' : 'border-ink-600 text-ink-300'}`}>
+              <label key={e.value} className={`cursor-pointer rounded-xl border px-3 py-1.5 text-sm ${form.equipment.includes(e.value) ? 'border-brand-400 bg-brand-400/10 text-brand-300' : 'border-ink-600 text-ink-300'}`}>
                 <input type="checkbox" className="sr-only" checked={form.equipment.includes(e.value)} onChange={() => toggle(e.value)} />
                 {e.label}
               </label>

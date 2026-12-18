@@ -23,9 +23,9 @@ export default function WaterTracker({ totalMl, goalMl, onAdd, adding }) {
     <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-center">
       <div className="relative h-44 w-44 shrink-0">
         <svg viewBox="0 0 160 160" className="h-full w-full -rotate-90" aria-hidden>
-          <circle cx="80" cy="80" r={r} fill="none" stroke="#1f2226" strokeWidth="12" />
-          <circle cx="80" cy="80" r={r} fill="none" stroke="#38bdf8" strokeWidth="12" strokeLinecap="round"
-            strokeDasharray={c} strokeDashoffset={c - (pct / 100) * c} className="transition-all duration-700" />
+          <circle cx="80" cy="80" r={r} fill="none" className="stroke-ink-700" strokeWidth="12" />
+          <circle cx="80" cy="80" r={r} fill="none" strokeWidth="12" strokeLinecap="round"
+            strokeDasharray={c} strokeDashoffset={c - (pct / 100) * c} className="stroke-sky-400 transition-all duration-700" />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center" role="status">
           <Droplets className="mb-1 h-5 w-5 text-sky-400" aria-hidden />

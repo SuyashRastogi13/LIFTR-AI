@@ -69,7 +69,7 @@ export default function PlanEditor({ plan, onSaved }) {
       <Field label="Plan name"><Input value={name} onChange={(e) => setName(e.target.value)} maxLength={100} /></Field>
       <Field label="Description (optional)"><Textarea rows={2} maxLength={1000} value={description} onChange={(e) => setDescription(e.target.value)} /></Field>
       <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" className="h-4 w-4 accent-lime-400" checked={active} onChange={(e) => setActive(e.target.checked)} />
+        <input type="checkbox" className="h-4 w-4 accent-brand-400" checked={active} onChange={(e) => setActive(e.target.checked)} />
         Make this my active plan (shows on the dashboard as today’s workout)
       </label>
 

@@ -4,7 +4,7 @@ import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Toolt
 import { errorMessage } from '../api/client'
 import { nutritionApi } from '../api/endpoints'
 import ChartCard from '../components/ChartCard'
-import { chart } from '../components/chartTheme'
+import { useChart } from '../components/chartTheme'
 import DateSwitcher from '../components/DateSwitcher'
 import FoodEntryCard from '../components/FoodEntryCard'
 import FoodEntryForm from '../components/FoodEntryForm'
@@ -32,6 +32,7 @@ function Macro({ label, value, target, unit = 'g', color }) {
 }
 
 export default function Nutrition() {
+  const chart = useChart()
   const [date, setDate] = useState(isoDate())
   const [day, setDay] = useState(null)
   const [history, setHistory] = useState([])
@@ -82,7 +83,7 @@ export default function Nutrition() {
                 <p className="text-sm text-ink-400">{t ? `of ${kcal(t.calories)} target` : 'Set up your profile for targets'}</p>
                 {t && <div className="mt-3"><ProgressBar value={Number(day.totals.calories)} max={Number(t.calories)} label="Calories" /></div>}
                 {day.remaining && (
-                  <p className={`mt-2 text-sm ${Number(day.remaining.calories) < 0 ? 'text-amber-300' : 'text-lime-400'}`}>
+                  <p className={`mt-2 text-sm ${Number(day.remaining.calories) < 0 ? 'text-amber-300' : 'text-brand-400'}`}>
                     {Number(day.remaining.calories) < 0 ? `${num(-day.remaining.calories)} kcal over` : `${num(day.remaining.calories)} kcal left`}
                   </p>
                 )}
@@ -132,7 +133,7 @@ export default function Nutrition() {
               <YAxis tick={chart.tick} tickLine={false} axisLine={false} width={56} />
               <Tooltip {...chart.tooltip} formatter={(v) => [kcal(v), 'Calories']} />
               {t && <ReferenceLine y={Number(t.calories)} stroke={chart.axis} strokeDasharray="4 4" ifOverflow="extendDomain" />}
-              <Bar dataKey="calories" fill={chart.lime} radius={[6, 6, 0, 0]} maxBarSize={28} />
+              <Bar dataKey="calories" fill={chart.brand} radius={[6, 6, 0, 0]} maxBarSize={28} />
             </BarChart>
           </ResponsiveContainer>
         </div>

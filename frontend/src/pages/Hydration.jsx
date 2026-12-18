@@ -4,7 +4,7 @@ import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Toolt
 import { errorMessage } from '../api/client'
 import { hydrationApi } from '../api/endpoints'
 import ChartCard from '../components/ChartCard'
-import { chart } from '../components/chartTheme'
+import { useChart } from '../components/chartTheme'
 import DateSwitcher from '../components/DateSwitcher'
 import { Button, Card, ErrorMessage, Field, Input, LoadingSpinner, PageHeader } from '../components/ui'
 import WaterTracker from '../components/WaterTracker'
@@ -14,6 +14,7 @@ import { addDays, isoDate, ml, num, shortDate, time } from '../utils/format'
 const stampFor = (date) => (date === isoDate() ? undefined : new Date(`${date}T12:00:00`).toISOString())
 
 export default function Hydration() {
+  const chart = useChart()
   const [date, setDate] = useState(isoDate())
   const [day, setDay] = useState(null)
   const [history, setHistory] = useState([])

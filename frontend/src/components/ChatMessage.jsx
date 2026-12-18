@@ -40,13 +40,13 @@ export default function ChatMessage({ role, content, fallback = false }) {
   if (role === 'USER') {
     return (
       <div className="flex justify-end">
-        <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-lime-400 px-4 py-2.5 text-sm text-ink-950">{content}</div>
+        <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-brand-400 px-4 py-2.5 text-sm text-ink-950">{content}</div>
       </div>
     )
   }
   return (
     <div className="flex gap-3">
-      <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-ink-700 text-lime-400" aria-hidden><Bot className="h-4 w-4" /></span>
+      <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-ink-700 text-brand-400" aria-hidden><Bot className="h-4 w-4" /></span>
       <div className="max-w-[85%] rounded-2xl rounded-tl-md border border-ink-700 bg-ink-800 px-4 py-3 text-sm leading-relaxed text-ink-200">
         {fallback && (
           <span className="mb-2 inline-flex items-center gap-1 rounded-md bg-amber-400/10 px-2 py-0.5 text-xs text-amber-300">

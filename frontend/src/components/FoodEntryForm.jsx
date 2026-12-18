@@ -122,7 +122,7 @@ export default function FoodEntryForm({ date, entry, onSaved }) {
             {results.map((f) => (
               <li key={f.id}>
                 <button type="button" onClick={() => setFood(f)}
-                  className={`flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm hover:bg-ink-800 ${food?.id === f.id ? 'bg-lime-400/10 text-lime-400' : ''}`}>
+                  className={`flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm hover:bg-ink-800 ${food?.id === f.id ? 'bg-brand-400/10 text-brand-400' : ''}`}>
                   <span><span className="font-medium">{f.name}</span><span className="block text-xs text-ink-400">{f.servingDesc}</span></span>
                   <span className="shrink-0 text-xs text-ink-300">{num(f.calories)} kcal · P {num(f.proteinG)} g</span>
                 </button>

@@ -35,7 +35,7 @@ export default function Register() {
 
   return (
     <AuthLayout title="Create your account" subtitle="It takes a minute. Next, we’ll set up your fitness profile."
-      footer={<>Already have an account? <Link to="/login" className="font-medium text-lime-400 hover:underline">Log in</Link></>}>
+      footer={<>Already have an account? <Link to="/login" className="font-medium text-brand-400 hover:underline">Log in</Link></>}>
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
         <ErrorMessage message={Object.keys(errors).length ? '' : error} />
         <Field label="Full name" error={errors.fullName}>

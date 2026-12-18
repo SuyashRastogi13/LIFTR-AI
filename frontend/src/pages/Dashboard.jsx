@@ -5,7 +5,7 @@ import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, Ref
 import { errorMessage } from '../api/client'
 import { dashboardApi } from '../api/endpoints'
 import ChartCard from '../components/ChartCard'
-import { chart } from '../components/chartTheme'
+import { useChart } from '../components/chartTheme'
 import DashboardCard from '../components/DashboardCard'
 import { Card, EmptyState, ErrorMessage, LoadingSpinner, PageHeader, ProgressBar } from '../components/ui'
 import { grams, kcal, kg, longDate, ml, num, shortDate, signed, time, titleCase } from '../utils/format'
@@ -13,6 +13,7 @@ import { grams, kcal, kg, longDate, ml, num, shortDate, signed, time, titleCase 
 const ACTIVITY_ICONS = { FOOD: Utensils, WATER: Droplets, WORKOUT: Dumbbell }
 
 export default function Dashboard() {
+  const chart = useChart()
   const location = useLocation()
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
@@ -32,7 +33,7 @@ export default function Dashboard() {
   const firstName = data.fullName.split(' ')[0]
 
   const macroData = [
-    { name: 'Protein', value: Number(nutrition.totals.proteinG) * 4, grams: nutrition.totals.proteinG, color: chart.lime },
+    { name: 'Protein', value: Number(nutrition.totals.proteinG) * 4, grams: nutrition.totals.proteinG, color: chart.brand },
     { name: 'Carbs', value: Number(nutrition.totals.carbsG) * 4, grams: nutrition.totals.carbsG, color: chart.sky },
     { name: 'Fat', value: Number(nutrition.totals.fatG) * 9, grams: nutrition.totals.fatG, color: chart.amber },
   ]
@@ -47,7 +48,7 @@ export default function Dashboard() {
         title={location.state?.welcome ? `Welcome, ${firstName}` : `Hi, ${firstName}`}
         subtitle={`${longDate(data.date)}${data.goal ? ` · Goal: ${titleCase(data.goal)}` : ''}`}
         actions={<>
-          <Link to="/nutrition" className="inline-flex h-10 items-center gap-2 rounded-xl bg-lime-400 px-4 text-sm font-medium text-ink-950 hover:bg-lime-300"><Plus className="h-4 w-4" />Log food</Link>
+          <Link to="/nutrition" className="inline-flex h-10 items-center gap-2 rounded-xl bg-brand-400 px-4 text-sm font-medium text-ink-950 hover:bg-brand-300"><Plus className="h-4 w-4" />Log food</Link>
           <Link to="/workouts" className="inline-flex h-10 items-center gap-2 rounded-xl border border-ink-600 bg-ink-700 px-4 text-sm hover:bg-ink-600"><Dumbbell className="h-4 w-4" />Log workout</Link>
         </>}
       />
@@ -76,7 +77,7 @@ export default function Dashboard() {
         <Card className="lg:col-span-1">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-display font-semibold">Today’s workout</h2>
-            <Link to="/plans" className="text-xs text-lime-400 hover:underline">Plans</Link>
+            <Link to="/plans" className="text-xs text-brand-400 hover:underline">Plans</Link>
           </div>
           {data.todayWorkout ? (
             <>
@@ -89,14 +90,14 @@ export default function Dashboard() {
                   </li>
                 ))}
               </ul>
-              <Link to="/plans" className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-lime-400 hover:underline">
+              <Link to="/plans" className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-brand-400 hover:underline">
                 Mark as done in Plans <ArrowRight className="h-4 w-4" />
               </Link>
             </>
           ) : (
             <EmptyState icon={Dumbbell} title="Nothing planned today"
               text="Pick a plan and set it active to see the day’s workout here."
-              action={<Link to="/plans" className="text-sm font-medium text-lime-400 hover:underline">Choose a plan</Link>} />
+              action={<Link to="/plans" className="text-sm font-medium text-brand-400 hover:underline">Choose a plan</Link>} />
           )}
         </Card>
 
@@ -104,11 +105,11 @@ export default function Dashboard() {
         <Card>
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-display font-semibold">Today’s nutrition</h2>
-            <Link to="/nutrition" className="text-xs text-lime-400 hover:underline">Open log</Link>
+            <Link to="/nutrition" className="text-xs text-brand-400 hover:underline">Open log</Link>
           </div>
           {nutrition.entryCount === 0 ? (
             <EmptyState icon={Utensils} title="No food logged yet" text="Add your first meal to see calories and macros."
-              action={<Link to="/nutrition" className="text-sm font-medium text-lime-400 hover:underline">Log a meal</Link>} />
+              action={<Link to="/nutrition" className="text-sm font-medium text-brand-400 hover:underline">Log a meal</Link>} />
           ) : (
             <div className="flex items-center gap-4">
               <div className="h-36 w-36 shrink-0">
@@ -150,7 +151,7 @@ export default function Dashboard() {
                 const Icon = ACTIVITY_ICONS[a.type] ?? Activity
                 return (
                   <li key={i} className="flex items-center gap-3 text-sm">
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-ink-800 text-lime-400"><Icon className="h-4 w-4" /></span>
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-ink-800 text-brand-400"><Icon className="h-4 w-4" /></span>
                     <span className="min-w-0 flex-1 truncate">{a.title}</span>
                     <span className="shrink-0 text-xs text-ink-400">{a.type === 'WORKOUT' ? 'workout' : time(a.at)}</span>
                   </li>
@@ -164,7 +165,7 @@ export default function Dashboard() {
       {/* Charts */}
       <div className="grid gap-6 lg:grid-cols-2">
         <ChartCard title="Weight" subtitle="Last 90 days" isEmpty={weightData.length < 2}
-          empty={<span>Log your weight on at least two days to see a trend.<br /><Link to="/progress" className="text-lime-400 hover:underline">Go to Progress</Link></span>}>
+          empty={<span>Log your weight on at least two days to see a trend.<br /><Link to="/progress" className="text-brand-400 hover:underline">Go to Progress</Link></span>}>
           <div className="h-56">
             <ResponsiveContainer>
               <LineChart data={weightData} margin={{ left: -12, right: 8 }}>
@@ -172,7 +173,7 @@ export default function Dashboard() {
                 <XAxis dataKey="date" tick={chart.tick} tickLine={false} axisLine={false} minTickGap={24} />
                 <YAxis tick={chart.tick} tickLine={false} axisLine={false} domain={['dataMin - 1', 'dataMax + 1']} unit=" kg" width={64} />
                 <Tooltip {...chart.tooltip} formatter={(v) => [kg(v), 'Weight']} />
-                <Line type="monotone" dataKey="weight" stroke={chart.lime} strokeWidth={2.5} dot={{ r: 3, fill: chart.lime }} />
+                <Line type="monotone" dataKey="weight" stroke={chart.brand} strokeWidth={2.5} dot={{ r: 3, fill: chart.brand }} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -188,7 +189,7 @@ export default function Dashboard() {
                 <YAxis tick={chart.tick} tickLine={false} axisLine={false} width={56} />
                 <Tooltip {...chart.tooltip} formatter={(v) => [kcal(v), 'Calories']} />
                 {t && <ReferenceLine y={Number(t.calories)} stroke={chart.axis} strokeDasharray="4 4" ifOverflow="extendDomain" />}
-                <Bar dataKey="calories" fill={chart.lime} radius={[6, 6, 0, 0]} maxBarSize={36} />
+                <Bar dataKey="calories" fill={chart.brand} radius={[6, 6, 0, 0]} maxBarSize={36} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -202,7 +203,7 @@ export default function Dashboard() {
                 <XAxis dataKey="week" tick={chart.tick} tickLine={false} axisLine={false} />
                 <YAxis allowDecimals={false} tick={chart.tick} tickLine={false} axisLine={false} />
                 <Tooltip {...chart.tooltip} formatter={(v) => [v, 'Workouts']} labelFormatter={(l) => `Week of ${l}`} />
-                <Bar dataKey="workouts" fill={chart.lime} radius={[6, 6, 0, 0]} maxBarSize={36} />
+                <Bar dataKey="workouts" fill={chart.brand} radius={[6, 6, 0, 0]} maxBarSize={36} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -225,15 +226,15 @@ export default function Dashboard() {
         </ChartCard>
       </div>
 
-      <Card className="flex flex-wrap items-center justify-between gap-4 border-lime-400/30 bg-lime-400/5">
+      <Card className="flex flex-wrap items-center justify-between gap-4 border-brand-400/30 bg-brand-400/5">
         <div className="flex items-center gap-3">
-          <span className="grid h-10 w-10 place-items-center rounded-xl bg-lime-400 text-ink-950"><Bot className="h-5 w-5" /></span>
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-400 text-ink-950"><Bot className="h-5 w-5" /></span>
           <div>
             <p className="font-medium">Ask your AI coach</p>
             <p className="text-sm text-ink-300">“How am I doing this week?” · “What should I train tomorrow?”</p>
           </div>
         </div>
-        <Link to="/coach" className="inline-flex items-center gap-1 text-sm font-medium text-lime-400 hover:underline">Open coach <ArrowRight className="h-4 w-4" /></Link>
+        <Link to="/coach" className="inline-flex items-center gap-1 text-sm font-medium text-brand-400 hover:underline">Open coach <ArrowRight className="h-4 w-4" /></Link>
       </Card>
     </div>
   )

@@ -4,7 +4,7 @@ import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YA
 import { errorMessage, fieldErrors } from '../api/client'
 import { progressApi } from '../api/endpoints'
 import ChartCard from '../components/ChartCard'
-import { chart } from '../components/chartTheme'
+import { useChart } from '../components/chartTheme'
 import DashboardCard from '../components/DashboardCard'
 import { Button, Card, ConfirmationDialog, EmptyState, ErrorMessage, Field, Input, LoadingSpinner, Modal, PageHeader, Tabs } from '../components/ui'
 import { isoDate, kg, longDate, num, shortDate, signed } from '../utils/format'
@@ -59,6 +59,7 @@ function ProgressForm({ entry, onSaved }) {
 }
 
 export default function Progress() {
+  const chart = useChart()
   const [range, setRange] = useState('MONTH')
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
@@ -120,7 +121,7 @@ export default function Progress() {
                   <XAxis dataKey="date" tick={chart.tick} tickLine={false} axisLine={false} minTickGap={16} />
                   <YAxis tick={chart.tick} tickLine={false} axisLine={false} domain={['dataMin - 1', 'dataMax + 1']} unit=" kg" width={64} />
                   <Tooltip {...chart.tooltip} formatter={(v) => [kg(v), 'Weight']} />
-                  <Line type="monotone" dataKey="weight" stroke={chart.lime} strokeWidth={2.5} dot={{ r: 3, fill: chart.lime }} />
+                  <Line type="monotone" dataKey="weight" stroke={chart.brand} strokeWidth={2.5} dot={{ r: 3, fill: chart.brand }} />
                 </LineChart>
               </ResponsiveContainer></div>
             </ChartCard>

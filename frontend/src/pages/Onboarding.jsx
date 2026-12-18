@@ -23,7 +23,7 @@ export default function Onboarding() {
       <div className="mx-auto max-w-2xl">
         <Logo />
         <div className="mt-10">
-          <p className="text-sm font-medium text-lime-400">Step 2 of 2</p>
+          <p className="text-sm font-medium text-brand-400">Step 2 of 2</p>
           <h1 className="mt-1 font-display text-3xl font-bold tracking-tight">Set up your fitness profile</h1>
           <p className="mt-2 text-ink-300">We use this to estimate your daily calories and protein. You can change any of it later in Settings.</p>
         </div>

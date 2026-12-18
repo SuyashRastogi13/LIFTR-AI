@@ -14,9 +14,9 @@ function PlanDays({ plan, onComplete, completing }) {
   return (
     <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
       {plan.days.map((d) => (
-        <div key={d.dayOfWeek} className={`rounded-xl border p-3 ${d.dayOfWeek === today ? 'border-lime-400/50 bg-lime-400/5' : 'border-ink-700 bg-ink-800/50'}`}>
+        <div key={d.dayOfWeek} className={`rounded-xl border p-3 ${d.dayOfWeek === today ? 'border-brand-400/50 bg-brand-400/5' : 'border-ink-700 bg-ink-800/50'}`}>
           <div className="mb-2 flex items-center justify-between">
-            <p className="text-sm font-semibold">{titleCase(d.dayOfWeek)}{d.dayOfWeek === today && <span className="ml-2 text-xs font-normal text-lime-400">today</span>}</p>
+            <p className="text-sm font-semibold">{titleCase(d.dayOfWeek)}{d.dayOfWeek === today && <span className="ml-2 text-xs font-normal text-brand-400">today</span>}</p>
             {onComplete && (
               <Button size="sm" variant={d.dayOfWeek === today ? 'primary' : 'secondary'} loading={completing === d.dayOfWeek}
                 onClick={() => onComplete(d.dayOfWeek)}><Check className="h-3.5 w-3.5" />Done</Button>
@@ -107,11 +107,11 @@ export default function Plans() {
     <div className="space-y-6">
       <PageHeader title="Workout plans" subtitle="Your weekly routine. Start from a template, build your own, or let the AI draft one."
         actions={<>
-          <Link to="/coach?tab=plan" className="inline-flex h-10 items-center gap-2 rounded-xl border border-ink-600 bg-ink-700 px-4 text-sm hover:bg-ink-600"><Sparkles className="h-4 w-4 text-lime-400" />Generate with AI</Link>
+          <Link to="/coach?tab=plan" className="inline-flex h-10 items-center gap-2 rounded-xl border border-ink-600 bg-ink-700 px-4 text-sm hover:bg-ink-600"><Sparkles className="h-4 w-4 text-brand-400" />Generate with AI</Link>
           <Button onClick={() => setEditing(null)}><Plus className="h-4 w-4" />New plan</Button>
         </>} />
       <ErrorMessage message={error} />
-      {notice && <div className="rounded-xl border border-lime-400/30 bg-lime-400/10 p-3 text-sm text-lime-300" role="status">{notice} <Link to="/workouts" className="underline">Open Workouts</Link></div>}
+      {notice && <div className="rounded-xl border border-brand-400/30 bg-brand-400/10 p-3 text-sm text-brand-300" role="status">{notice} <Link to="/workouts" className="underline">Open Workouts</Link></div>}
 
       {!plans ? <LoadingSpinner /> : plans.length === 0 ? (
         <EmptyState icon={CalendarRange} title="No plan yet" text="Pick one of the templates below to get going in one click." />
@@ -120,10 +120,10 @@ export default function Plans() {
           <div className="space-y-2">
             {plans.map((p) => (
               <button key={p.id} onClick={() => planApi.get(p.id).then(setSelected)}
-                className={`w-full rounded-xl border p-3 text-left transition-colors ${selected?.id === p.id ? 'border-lime-400/50 bg-ink-800' : 'border-ink-700 bg-ink-900 hover:bg-ink-800'}`}>
+                className={`w-full rounded-xl border p-3 text-left transition-colors ${selected?.id === p.id ? 'border-brand-400/50 bg-ink-800' : 'border-ink-700 bg-ink-900 hover:bg-ink-800'}`}>
                 <div className="flex items-center gap-2">
                   <span className="flex-1 truncate font-medium">{p.name}</span>
-                  {p.active && <span className="rounded-full bg-lime-400 px-2 py-0.5 text-[11px] font-semibold text-ink-950">Active</span>}
+                  {p.active && <span className="rounded-full bg-brand-400 px-2 py-0.5 text-[11px] font-semibold text-ink-950">Active</span>}
                 </div>
                 <p className="mt-0.5 text-xs text-ink-400">{SOURCE_LABEL[p.source]} · {p.trainingDays} days · {p.exerciseCount} exercises</p>
               </button>

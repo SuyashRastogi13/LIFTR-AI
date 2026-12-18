@@ -24,7 +24,7 @@ export default function ExercisePicker({ value, onChange, className = '' }) {
   const groups = [...new Set(exercises.map((e) => e.muscleGroup))]
   return (
     <select value={value ?? ''} onChange={(e) => onChange(Number(e.target.value), exercises.find((x) => x.id === Number(e.target.value)))}
-      className={`h-10 w-full rounded-xl border border-ink-600 bg-ink-800 px-3 text-sm focus:border-lime-400 focus:outline-none ${className}`}>
+      className={`h-10 w-full rounded-xl border border-ink-600 bg-ink-800 px-3 text-sm focus:border-brand-400 focus:outline-none ${className}`}>
       <option value="" disabled>Choose exercise…</option>
       {groups.map((g) => (
         <optgroup key={g} label={titleCase(g)}>
