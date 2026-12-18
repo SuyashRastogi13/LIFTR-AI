@@ -1,0 +1,60 @@
+package com.liftr.auth;
+
+import com.liftr.auth.dto.AuthResponse;
+import com.liftr.auth.dto.LoginRequest;
+import com.liftr.auth.dto.RegisterRequest;
+import com.liftr.common.exception.ConflictException;
+import com.liftr.common.security.JwtService;
+import com.liftr.user.User;
+import com.liftr.user.UserRepository;
+import com.liftr.user.UserService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Locale;
+
+/**
+ * Registration and login. @RequiredArgsConstructor (Lombok) writes a constructor
+ * for the final fields, and Spring injects the matching beans into it.
+ */
+@Service
+@RequiredArgsConstructor
+public class AuthService {
+
+    private final UserRepository userRepository;
+    private final UserService userService;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
+
+    @Transactional
+    public AuthResponse register(RegisterRequest request) {
+        String email = normalize(request.email());
+        if (userRepository.existsByEmailIgnoreCase(email)) {
+            throw new ConflictException("An account with this email already exists");
+        }
+        User user = new User(email, passwordEncoder.encode(request.password()), request.fullName().trim());
+        userRepository.save(user);
+        return toResponse(user);
+    }
+
+    @Transactional(readOnly = true)
+    public AuthResponse login(LoginRequest request) {
+        User user = userRepository.findByEmailIgnoreCase(normalize(request.email()))
+                .filter(u -> passwordEncoder.matches(request.password(), u.getPasswordHash()))
+                // Same message for "no such email" and "wrong password", so attackers can't probe which emails exist.
+                .orElseThrow(() -> new BadCredentialsException("Invalid email or password"));
+        return toResponse(user);
+    }
+
+    private AuthResponse toResponse(User user) {
+        String token = jwtService.createToken(user.getId(), user.getEmail());
+        return new AuthResponse(token, jwtService.lifetimeSeconds(), userService.toResponse(user));
+    }
+
+    private static String normalize(String email) {
+        return email.trim().toLowerCase(Locale.ROOT);
+    }
+}

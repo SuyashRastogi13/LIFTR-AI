@@ -1,0 +1,47 @@
+package com.liftr.user;
+
+import com.liftr.common.exception.BadRequestException;
+import com.liftr.common.exception.NotFoundException;
+import com.liftr.user.dto.ChangePasswordRequest;
+import com.liftr.user.dto.UserResponse;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+public class UserService {
+
+    private final UserRepository userRepository;
+    private final UserProfileRepository profileRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    @Transactional(readOnly = true)
+    public User getUser(Long userId) {
+        return userRepository.findById(userId).orElseThrow(() -> new NotFoundException("User not found"));
+    }
+
+    @Transactional(readOnly = true)
+    public UserResponse getMe(Long userId) {
+        return toResponse(getUser(userId));
+    }
+
+    @Transactional
+    public void changePassword(Long userId, ChangePasswordRequest request) {
+        User user = getUser(userId);
+        if (!passwordEncoder.matches(request.currentPassword(), user.getPasswordHash())) {
+            throw new BadRequestException("Current password is incorrect");
+        }
+        if (passwordEncoder.matches(request.newPassword(), user.getPasswordHash())) {
+            throw new BadRequestException("New password must be different from the current one");
+        }
+        user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
+        // No save() needed: inside a transaction, JPA writes changes to managed entities on commit ("dirty checking").
+    }
+
+    public UserResponse toResponse(User user) {
+        boolean completed = user.getId() != null && profileRepository.existsByUserId(user.getId());
+        return UserResponse.from(user, completed);
+    }
+}

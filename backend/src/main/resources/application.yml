@@ -41,3 +41,22 @@ app:
 springdoc:
   swagger-ui:
     path: /swagger-ui.html
+
+# Fitness calculator settings. Conservative by design: deficits and surpluses
+# are capped, and calorie targets never go below the floors.
+app.fitness:
+  activity-factors:
+    SEDENTARY: 1.2
+    LIGHTLY_ACTIVE: 1.375
+    MODERATELY_ACTIVE: 1.55
+    VERY_ACTIVE: 1.725
+    EXTREMELY_ACTIVE: 1.9
+  goals:
+    WEIGHT_LOSS:     { calorie-change: -0.15, max-calorie-change: 500, protein-per-kg: 1.8 }
+    WEIGHT_GAIN:     { calorie-change: 0.10,  max-calorie-change: 400, protein-per-kg: 1.6 }
+    MUSCLE_BUILDING: { calorie-change: 0.07,  max-calorie-change: 300, protein-per-kg: 1.8 }
+    RECOMPOSITION:   { calorie-change: -0.05, max-calorie-change: 250, protein-per-kg: 2.0 }
+    GENERAL_FITNESS: { calorie-change: 0.0,   max-calorie-change: 0,   protein-per-kg: 1.4 }
+  fat-share: 0.25
+  min-calories-male: 1500
+  min-calories-female: 1200
