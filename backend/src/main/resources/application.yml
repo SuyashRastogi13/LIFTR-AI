@@ -17,6 +17,8 @@ spring:
       hibernate:
         jdbc:
           time_zone: UTC
+        # Loads lazy collections for up to 50 parents in one query instead of one query each.
+        default_batch_fetch_size: 50
   flyway:
     enabled: true
     locations: classpath:db/migration
