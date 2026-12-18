@@ -1,0 +1,48 @@
+import { LogOut } from 'lucide-react'
+import { NavLink } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
+import Logo from './Logo'
+import { navItems } from './navItems'
+
+export function NavList({ onNavigate }) {
+  return (
+    <nav className="flex flex-col gap-1" aria-label="Main">
+      {navItems.map(({ to, label, icon: Icon }) => (
+        <NavLink key={to} to={to} onClick={onNavigate}
+          className={({ isActive }) => `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors ${
+            isActive ? 'bg-lime-400/10 font-medium text-lime-400' : 'text-ink-300 hover:bg-ink-800 hover:text-ink-100'}`}>
+          <Icon className="h-[18px] w-[18px]" aria-hidden />
+          {label}
+        </NavLink>
+      ))}
+    </nav>
+  )
+}
+
+export function UserBox() {
+  const { user, logout } = useAuth()
+  const initials = user?.fullName?.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()
+  return (
+    <div className="flex items-center gap-3 rounded-xl border border-ink-700 bg-ink-800 p-3">
+      <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-lime-400 text-sm font-bold text-ink-950">{initials}</div>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-medium">{user?.fullName}</p>
+        <p className="truncate text-xs text-ink-400">{user?.email}</p>
+      </div>
+      <button onClick={logout} className="rounded-lg p-1.5 text-ink-300 hover:bg-ink-700 hover:text-ink-100" aria-label="Log out" title="Log out">
+        <LogOut className="h-4 w-4" />
+      </button>
+    </div>
+  )
+}
+
+/** Desktop sidebar (hidden below the lg breakpoint, where Navbar takes over). */
+export default function Sidebar() {
+  return (
+    <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-ink-800 bg-ink-950 p-4 lg:flex">
+      <div className="px-2 pb-6 pt-2"><Logo /></div>
+      <div className="flex-1 overflow-y-auto"><NavList /></div>
+      <UserBox />
+    </aside>
+  )
+}

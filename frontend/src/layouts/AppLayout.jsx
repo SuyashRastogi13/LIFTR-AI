@@ -1,0 +1,31 @@
+import { Navigate, Outlet, useLocation } from 'react-router-dom'
+import Navbar from '../components/Navbar'
+import Sidebar from '../components/Sidebar'
+import { LoadingSpinner } from '../components/ui'
+import { useAuth } from '../context/AuthContext'
+
+/**
+ * Layout for logged-in pages, and the route guard:
+ * - not logged in  -> /login
+ * - no profile yet -> /onboarding
+ */
+export default function AppLayout() {
+  const { user, loading } = useAuth()
+  const location = useLocation()
+
+  if (loading) return <LoadingSpinner className="min-h-screen" />
+  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />
+  if (!user.profileCompleted) return <Navigate to="/onboarding" replace />
+
+  return (
+    <div className="flex min-h-screen">
+      <Sidebar />
+      <div className="min-w-0 flex-1">
+        <Navbar />
+        <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  )
+}

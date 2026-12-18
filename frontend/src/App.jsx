@@ -1,32 +1,51 @@
-import { useEffect, useState } from 'react'
-import api from './api/client'
+import { lazy, Suspense } from 'react'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { LoadingSpinner } from './components/ui'
+import { AuthProvider } from './context/AuthContext'
+import AppLayout from './layouts/AppLayout'
 
-// Temporary start screen: proves the frontend can reach the backend.
-// Replaced by the router and real pages in the frontend phase.
+// lazy(): each page is downloaded only when first visited, so the first load is smaller.
+const Coach = lazy(() => import('./pages/Coach'))
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+const Hydration = lazy(() => import('./pages/Hydration'))
+const Landing = lazy(() => import('./pages/Landing'))
+const Login = lazy(() => import('./pages/Login'))
+const Nutrition = lazy(() => import('./pages/Nutrition'))
+const Onboarding = lazy(() => import('./pages/Onboarding'))
+const Plans = lazy(() => import('./pages/Plans'))
+const Progress = lazy(() => import('./pages/Progress'))
+const Register = lazy(() => import('./pages/Register'))
+const Settings = lazy(() => import('./pages/Settings'))
+const Workouts = lazy(() => import('./pages/Workouts'))
+
 export default function App() {
-  const [status, setStatus] = useState('checking')
-
-  useEffect(() => {
-    api.get('/actuator/health')
-      .then((res) => setStatus(res.data.status === 'UP' ? 'up' : 'down'))
-      .catch(() => setStatus('down'))
-  }, [])
-
-  const label = { checking: 'Checking backend…', up: 'Backend is running', down: 'Backend not reachable' }[status]
-  const dot = { checking: 'bg-ink-400', up: 'bg-lime-400', down: 'bg-red-500' }[status]
-
   return (
-    <main className="min-h-screen grid place-items-center px-6">
-      <div className="text-center">
-        <h1 className="font-display text-5xl font-bold tracking-tight">
-          LIFTR <span className="text-lime-400">AI</span>
-        </h1>
-        <p className="mt-3 text-ink-300">Your AI fitness and lifestyle coach.</p>
-        <div className="mt-8 inline-flex items-center gap-2 rounded-full border border-ink-600 bg-ink-800 px-4 py-2 text-sm">
-          <span className={`h-2 w-2 rounded-full ${dot}`} />
-          {label}
-        </div>
-      </div>
-    </main>
+    <AuthProvider>
+      <BrowserRouter>
+        <Suspense fallback={<LoadingSpinner className="min-h-screen" />}>
+        <Routes>
+          {/* Public pages */}
+          <Route path="/" element={<Landing />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/onboarding" element={<Onboarding />} />
+
+          {/* Logged-in pages: AppLayout checks the login and draws the sidebar */}
+          <Route element={<AppLayout />}>
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/nutrition" element={<Nutrition />} />
+            <Route path="/workouts" element={<Workouts />} />
+            <Route path="/plans" element={<Plans />} />
+            <Route path="/hydration" element={<Hydration />} />
+            <Route path="/progress" element={<Progress />} />
+            <Route path="/coach" element={<Coach />} />
+            <Route path="/settings" element={<Settings />} />
+          </Route>
+
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+        </Suspense>
+      </BrowserRouter>
+    </AuthProvider>
   )
 }
