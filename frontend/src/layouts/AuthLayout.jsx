@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import Logo from '../components/Logo'
 import ThemeToggle from '../components/ThemeToggle'
+import FloatingStats from '../components/FloatingStats'
 
 export default function AuthLayout({ title, subtitle, children, footer }) {
   return (
@@ -16,6 +17,7 @@ export default function AuthLayout({ title, subtitle, children, footer }) {
       </div>
       <div className="relative hidden overflow-hidden border-l border-ink-800 bg-ink-900 lg:block">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,color-mix(in_oklab,var(--color-brand-400)_18%,transparent),transparent_55%)]" />
+        <FloatingStats variant="auth" />
         <div className="relative flex h-full flex-col justify-end p-12">
           <p className="font-display text-4xl font-bold leading-tight tracking-tight">
             Train with a plan.<br />Eat with a target.<br /><span className="text-brand-400">Coach that knows your numbers.</span>

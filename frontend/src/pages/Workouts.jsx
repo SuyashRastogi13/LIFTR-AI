@@ -1,4 +1,4 @@
-import { Dumbbell, Flame, Plus, Trophy } from 'lucide-react'
+import { Activity, BarChart3, Dumbbell, Flame, Plus, Trophy } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { errorMessage } from '../api/client'
@@ -66,10 +66,10 @@ export default function Workouts() {
 
       {stats && (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <DashboardCard icon={Dumbbell} label="This week" value={stats.workoutsThisWeek} sub="workouts" />
-          <DashboardCard icon={Flame} label="Streak" value={`${stats.streakWeeks} wk`} sub="weeks in a row with a workout" accent={stats.streakWeeks > 1} />
-          <DashboardCard icon={Trophy} label="Personal records" value={records?.length ?? '–'} sub="exercises with a best lift" />
-          <DashboardCard label="All time" value={stats.totalWorkouts} sub="workouts logged" />
+          <DashboardCard icon={Dumbbell} tone="train" label="This week" value={stats.workoutsThisWeek} sub="workouts" />
+          <DashboardCard icon={Flame} tone="energy" label="Streak" value={`${stats.streakWeeks} wk`} sub="weeks in a row with a workout" />
+          <DashboardCard icon={Trophy} tone="weight" label="Personal records" value={records?.length ?? '–'} sub="exercises with a best lift" />
+          <DashboardCard icon={Activity} tone="water" label="All time" value={stats.totalWorkouts} sub="workouts logged" />
         </div>
       )}
 
@@ -117,7 +117,7 @@ export default function Workouts() {
 
       {tab === 'stats' && (
         <div className="grid gap-6 lg:grid-cols-2">
-          <ChartCard title="Workouts per week" subtitle="Last 12 weeks" isEmpty={!stats || stats.totalWorkouts === 0} empty="Log workouts to see your consistency.">
+          <ChartCard title="Workouts per week" icon={BarChart3} tone="train" subtitle="Last 12 weeks" isEmpty={!stats || stats.totalWorkouts === 0} empty="Log workouts to see your consistency.">
             <div className="h-60"><ResponsiveContainer>
               <BarChart data={weekData} margin={{ left: -24, right: 8 }}>
                 <CartesianGrid stroke={chart.grid} vertical={false} />
@@ -128,7 +128,7 @@ export default function Workouts() {
               </BarChart>
             </ResponsiveContainer></div>
           </ChartCard>
-          <ChartCard title="Training volume" subtitle="Sets × reps × kg per week" isEmpty={weekData.every((w) => w.volume === 0)} empty="Log weighted exercises to see volume.">
+          <ChartCard title="Training volume" icon={Activity} tone="weight" subtitle="Sets × reps × kg per week" isEmpty={weekData.every((w) => w.volume === 0)} empty="Log weighted exercises to see volume.">
             <div className="h-60"><ResponsiveContainer>
               <LineChart data={weekData} margin={{ left: -4, right: 8 }}>
                 <CartesianGrid stroke={chart.grid} vertical={false} />

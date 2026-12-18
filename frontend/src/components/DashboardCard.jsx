@@ -1,3 +1,5 @@
+import { IconTile } from './ui'
+
 /**
  * Tone classes per metric. Written out in full (not built from strings) so
  * Tailwind can find them when it scans the code.
@@ -13,13 +15,15 @@ export const TONES = {
   fat: { chip: 'bg-fat/12 text-fat', bar: 'bg-fat' },
 }
 
-/** A stat tile: coloured icon, label, big value, optional sub-line and extra content. */
+const TOP = { brand: 'border-t-brand-400', energy: 'border-t-energy', water: 'border-t-water', weight: 'border-t-weight', train: 'border-t-train' }
+const STACK = { brand: 'stack-brand', energy: 'stack-energy', water: 'stack-water', weight: 'stack-weight', train: 'stack-train' }
+
+/** A stat tile: coloured top strip, 3D icon tile, label, big value, optional sub-line and extra content. */
 export default function DashboardCard({ icon: Icon, label, value, sub, children, tone = 'brand', className = '' }) {
-  const t = TONES[tone] ?? TONES.brand
   return (
-    <div className={`rounded-2xl border border-ink-700 bg-ink-900 p-4 shadow-sm shadow-slate-900/[0.03] dark:shadow-none ${className}`}>
+    <div className={`stack ${STACK[tone] ?? ''} rounded-2xl border border-ink-700 border-t-4 ${TOP[tone] ?? TOP.brand} bg-ink-900 p-4 ${className}`}>
       <div className="flex items-center gap-2.5 text-sm text-ink-300">
-        {Icon && <span className={`grid h-8 w-8 place-items-center rounded-lg ${t.chip}`}><Icon className="h-4 w-4" aria-hidden /></span>}
+        {Icon && <IconTile icon={Icon} tone={tone} size="sm" />}
         <span>{label}</span>
       </div>
       <p className="mt-3 font-display text-2xl font-semibold tracking-tight">{value}</p>

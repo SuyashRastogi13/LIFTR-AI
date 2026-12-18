@@ -1,4 +1,4 @@
-import { Plus, Utensils } from 'lucide-react'
+import { BarChart3, Coffee, Cookie, Moon, Plus, Sun, Utensils } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { errorMessage } from '../api/client'
@@ -8,10 +8,14 @@ import { useChart } from '../components/chartTheme'
 import DateSwitcher from '../components/DateSwitcher'
 import FoodEntryCard from '../components/FoodEntryCard'
 import FoodEntryForm from '../components/FoodEntryForm'
-import { Button, Card, ConfirmationDialog, EmptyState, ErrorMessage, LoadingSpinner, Modal, PageHeader, ProgressBar } from '../components/ui'
+import { Button, Card, CardTitle, ConfirmationDialog, EmptyState, ErrorMessage, LoadingSpinner, Modal, PageHeader, ProgressBar } from '../components/ui'
 import { addDays, isoDate, kcal, num, shortDate } from '../utils/format'
 
-const MEALS = [['BREAKFAST', 'Breakfast'], ['LUNCH', 'Lunch'], ['DINNER', 'Dinner'], ['SNACK', 'Snacks']]
+// Each meal gets its own icon and colour, like sections in a planner.
+const MEALS = [
+  ['BREAKFAST', 'Breakfast', Coffee, 'fat'], ['LUNCH', 'Lunch', Sun, 'energy'],
+  ['DINNER', 'Dinner', Moon, 'train'], ['SNACK', 'Snacks', Cookie, 'weight'],
+]
 
 function Macro({ label, value, target, unit = 'g', color }) {
   const over = target != null && Number(value) > Number(target)
@@ -75,7 +79,7 @@ export default function Nutrition() {
 
       {!day ? <LoadingSpinner /> : (
         <>
-          <Card>
+          <Card accent="energy">
             <div className="grid gap-6 md:grid-cols-[1.2fr_2fr]">
               <div>
                 <p className="text-sm text-ink-300">Calories</p>
@@ -101,15 +105,14 @@ export default function Nutrition() {
               action={<Button onClick={() => setFormEntry(null)}><Plus className="h-4 w-4" />Add food</Button>} />
           ) : (
             <div className="grid gap-4 lg:grid-cols-2">
-              {MEALS.map(([type, label]) => {
+              {MEALS.map(([type, label, icon, tone]) => {
                 const entries = day.entries.filter((e) => e.mealType === type)
                 const total = entries.reduce((s, e) => s + Number(e.calories), 0)
                 return (
-                  <Card key={type}>
-                    <div className="mb-3 flex items-center justify-between">
-                      <h2 className="font-display font-semibold">{label}</h2>
-                      <span className="text-sm text-ink-300">{num(total)} kcal</span>
-                    </div>
+                  <Card key={type} accent={tone}>
+                    <CardTitle icon={icon} tone={tone} title={label}
+                      subtitle={`${entries.length} ${entries.length === 1 ? 'item' : 'items'}`}
+                      action={<span className="text-sm font-medium text-ink-200">{num(total)} kcal</span>} />
                     {entries.length === 0 ? <p className="text-sm text-ink-400">Nothing logged.</p> : (
                       <div className="space-y-2">
                         {entries.map((e) => <FoodEntryCard key={e.id} entry={e} onEdit={setFormEntry} onDelete={setToDelete} />)}
@@ -123,7 +126,7 @@ export default function Nutrition() {
         </>
       )}
 
-      <ChartCard title="Last 14 days" subtitle={t ? `Daily calories · dashed line is your ${num(t.calories)} kcal target` : 'Daily calories'}
+      <ChartCard title="Last 14 days" icon={BarChart3} tone="energy" subtitle={t ? `Daily calories · dashed line is your ${num(t.calories)} kcal target` : 'Daily calories'}
         isEmpty={chartData.every((d) => d.calories === 0)} empty="Your calorie history will appear here.">
         <div className="h-56">
           <ResponsiveContainer>

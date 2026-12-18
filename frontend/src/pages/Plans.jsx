@@ -1,10 +1,10 @@
-import { CalendarRange, Check, Pencil, Plus, Sparkles, Star, Trash2 } from 'lucide-react'
+import { CalendarRange, Check, Dumbbell, Pencil, Plus, Sparkles, Star, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { errorMessage } from '../api/client'
 import { planApi } from '../api/endpoints'
 import PlanEditor from '../components/PlanEditor'
-import { Button, Card, ConfirmationDialog, EmptyState, ErrorMessage, LoadingSpinner, Modal, PageHeader } from '../components/ui'
+import { Button, Card, IconTile, ConfirmationDialog, EmptyState, ErrorMessage, LoadingSpinner, Modal, PageHeader } from '../components/ui'
 import { isoDate, titleCase } from '../utils/format'
 
 const SOURCE_LABEL = { TEMPLATE: 'Template', AI: 'AI generated', CUSTOM: 'Custom' }
@@ -35,6 +35,8 @@ function PlanDays({ plan, onComplete, completing }) {
     </div>
   )
 }
+
+const TEMPLATE_TONES = ['brand', 'train', 'energy']
 
 export default function Plans() {
   const [plans, setPlans] = useState(null)
@@ -130,7 +132,7 @@ export default function Plans() {
             ))}
           </div>
           {selected && (
-            <Card>
+            <Card accent="train">
               <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h2 className="font-display text-xl font-semibold">{selected.name}</h2>
@@ -152,10 +154,13 @@ export default function Plans() {
       <div>
         <h2 className="mb-3 font-display text-lg font-semibold">Templates</h2>
         <div className="grid gap-4 md:grid-cols-3">
-          {templates.map((t) => (
-            <Card key={t.name} className="flex flex-col">
-              <h3 className="font-semibold">{t.name}</h3>
-              <p className="mt-1 flex-1 text-sm text-ink-300">{t.description}</p>
+          {templates.map((t, i) => (
+            <Card key={t.name} accent={TEMPLATE_TONES[i % TEMPLATE_TONES.length]} className="flex flex-col">
+              <div className="flex items-center gap-3">
+                <IconTile icon={Dumbbell} tone={TEMPLATE_TONES[i % TEMPLATE_TONES.length]} size="sm" />
+                <h3 className="font-semibold">{t.name}</h3>
+              </div>
+              <p className="mt-3 flex-1 text-sm text-ink-300">{t.description}</p>
               <p className="mt-3 text-xs text-ink-400">{t.days.map((d) => titleCase(d.dayOfWeek).slice(0, 3)).join(' · ')}</p>
               <Button size="sm" variant="secondary" className="mt-4" onClick={() => setEditing({ ...t, active: true })}>Use this template</Button>
             </Card>

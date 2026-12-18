@@ -1,4 +1,4 @@
-import { Activity, ArrowRight, Bot, Droplets, Dumbbell, Plus, Scale, Utensils } from 'lucide-react'
+import { Activity, ArrowRight, Bot, Droplets, Dumbbell, LineChart as LineIcon, Plus, Scale, Utensils } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
@@ -6,12 +6,15 @@ import { errorMessage } from '../api/client'
 import { dashboardApi } from '../api/endpoints'
 import ChartCard from '../components/ChartCard'
 import { useChart } from '../components/chartTheme'
-import DashboardCard, { TONES } from '../components/DashboardCard'
+import CalorieHeatmap from '../components/CalorieHeatmap'
+import DashboardCard from '../components/DashboardCard'
+import WeekBars from '../components/WeekBars'
 import ProgressRing from '../components/ProgressRing'
-import { Card, EmptyState, ErrorMessage, LoadingSpinner, ProgressBar } from '../components/ui'
+import { Card, CardTitle, EmptyState, ErrorMessage, IconTile, LoadingSpinner, ProgressBar } from '../components/ui'
 import { grams, kcal, kg, longDate, ml, num, shortDate, signed, time, titleCase } from '../utils/format'
 
 const ACTIVITY_ICONS = { FOOD: Utensils, WATER: Droplets, WORKOUT: Dumbbell }
+const ACTIVITY_TONES = { FOOD: 'energy', WATER: 'water', WORKOUT: 'train' }
 
 export default function Dashboard() {
   const chart = useChart()
@@ -93,11 +96,9 @@ export default function Dashboard() {
 
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Today's workout */}
-        <Card className="lg:col-span-1">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="font-display font-semibold">Today’s workout</h2>
-            <Link to="/plans" className="text-xs text-brand-400 hover:underline">Plans</Link>
-          </div>
+        <Card accent="train" className="lg:col-span-1">
+          <CardTitle icon={Dumbbell} tone="train" title="Today’s workout"
+            action={<Link to="/plans" className="text-xs font-medium text-train hover:underline">Plans</Link>} />
           {data.todayWorkout ? (
             <>
               <p className="text-sm text-ink-300">{data.todayWorkout.planName} · {titleCase(data.todayWorkout.dayOfWeek)}</p>
@@ -121,11 +122,9 @@ export default function Dashboard() {
         </Card>
 
         {/* Nutrition summary */}
-        <Card>
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="font-display font-semibold">Today’s nutrition</h2>
-            <Link to="/nutrition" className="text-xs text-brand-400 hover:underline">Open log</Link>
-          </div>
+        <Card accent="energy">
+          <CardTitle icon={Utensils} tone="energy" title="Today’s nutrition"
+            action={<Link to="/nutrition" className="text-xs font-medium text-energy hover:underline">Open log</Link>} />
           {nutrition.entryCount === 0 ? (
             <EmptyState icon={Utensils} title="No food logged yet" text="Add your first meal to see calories and macros."
               action={<Link to="/nutrition" className="text-sm font-medium text-brand-400 hover:underline">Log a meal</Link>} />
@@ -160,8 +159,8 @@ export default function Dashboard() {
         </Card>
 
         {/* Recent activity */}
-        <Card>
-          <h2 className="mb-3 font-display font-semibold">Recent activity</h2>
+        <Card accent="weight">
+          <CardTitle icon={Activity} tone="weight" title="Recent activity" />
           {data.recentActivity.length === 0 ? (
             <EmptyState icon={Activity} title="Nothing yet" text="Your meals, water and workouts will show up here." />
           ) : (
@@ -170,7 +169,7 @@ export default function Dashboard() {
                 const Icon = ACTIVITY_ICONS[a.type] ?? Activity
                 return (
                   <li key={i} className="flex items-center gap-3 text-sm">
-                    <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${TONES[{ FOOD: 'energy', WATER: 'water', WORKOUT: 'train' }[a.type] ?? 'brand'].chip}`}><Icon className="h-4 w-4" /></span>
+                    <IconTile icon={Icon} tone={ACTIVITY_TONES[a.type] ?? 'brand'} size="sm" />
                     <span className="min-w-0 flex-1 truncate">{a.title}</span>
                     <span className="shrink-0 text-xs text-ink-400">{a.type === 'WORKOUT' ? 'workout' : time(a.at)}</span>
                   </li>
@@ -181,9 +180,15 @@ export default function Dashboard() {
         </Card>
       </div>
 
+      {/* Consistency: real logged days only */}
+      <div className="grid gap-6 lg:grid-cols-3">
+        <CalorieHeatmap targetCalories={t?.calories} className="lg:col-span-2" />
+        <WeekBars caloriesDays={data.caloriesLast7Days} waterDays={data.hydrationLast7Days} targets={t} waterGoalMl={hydration.goalMl} />
+      </div>
+
       {/* Charts */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <ChartCard title="Weight" subtitle="Last 90 days" isEmpty={weightData.length < 2}
+        <ChartCard title="Weight" subtitle="Last 90 days" icon={LineIcon} tone="weight" isEmpty={weightData.length < 2}
           empty={<span>Log your weight on at least two days to see a trend.<br /><Link to="/progress" className="text-brand-400 hover:underline">Go to Progress</Link></span>}>
           <div className="h-56">
             <ResponsiveContainer>
@@ -198,7 +203,7 @@ export default function Dashboard() {
           </div>
         </ChartCard>
 
-        <ChartCard title="Calories" subtitle={t ? `Last 7 days · target ${num(t.calories)} kcal` : 'Last 7 days'}
+        <ChartCard title="Calories" icon={Utensils} tone="energy" subtitle={t ? `Last 7 days · target ${num(t.calories)} kcal` : 'Last 7 days'}
           isEmpty={caloriesData.every((d) => d.calories === 0)} empty="Log meals to see your daily calories.">
           <div className="h-56">
             <ResponsiveContainer>
@@ -214,7 +219,7 @@ export default function Dashboard() {
           </div>
         </ChartCard>
 
-        <ChartCard title="Workouts per week" subtitle="Last 8 weeks" isEmpty={workouts.total === 0} empty="Log a workout to start the chart.">
+        <ChartCard title="Workouts per week" subtitle="Last 8 weeks" icon={Dumbbell} tone="train" isEmpty={workouts.total === 0} empty="Log a workout to start the chart.">
           <div className="h-56">
             <ResponsiveContainer>
               <BarChart data={weekData} margin={{ left: -24, right: 8 }}>
@@ -228,7 +233,7 @@ export default function Dashboard() {
           </div>
         </ChartCard>
 
-        <ChartCard title="Hydration" subtitle={`Last 7 days · goal ${ml(hydration.goalMl)}`}
+        <ChartCard title="Hydration" icon={Droplets} tone="water" subtitle={`Last 7 days · goal ${ml(hydration.goalMl)}`}
           isEmpty={waterData.every((d) => d.litres === 0)} empty="Add water to see your hydration trend.">
           <div className="h-56">
             <ResponsiveContainer>
@@ -247,7 +252,7 @@ export default function Dashboard() {
 
       <Card className="flex flex-wrap items-center justify-between gap-4 border-brand-400/30 bg-brand-400/5">
         <div className="flex items-center gap-3">
-          <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-400 text-ink-950"><Bot className="h-5 w-5" /></span>
+          <IconTile icon={Bot} tone="brand" size="md" />
           <div>
             <p className="font-medium">Ask your AI coach</p>
             <p className="text-sm text-ink-300">“How am I doing this week?” · “What should I train tomorrow?”</p>

@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter";
-@import "@fontsource-variable/space-grotesk";
+@import "@fontsource/poppins/500.css";
+@import "@fontsource/poppins/600.css";
+@import "@fontsource/poppins/700.css";
 
 /* Dark mode is switched by a "dark" class on <html> (see ThemeContext). */
 @custom-variant dark (&:where(.dark, .dark *));
@@ -19,7 +21,7 @@
  */
 @theme {
   --font-sans: "Inter Variable", system-ui, sans-serif;
-  --font-display: "Space Grotesk Variable", "Inter Variable", sans-serif;
+  --font-display: "Poppins", "Inter Variable", sans-serif;
 
   --color-ink-950: #f2f5f4;
   --color-ink-900: #ffffff;
@@ -99,6 +101,57 @@ body {
   /* A faint green wash at the top of every page, so it isn't flat grey. */
   background-image: radial-gradient(80rem 28rem at 70% -10%, color-mix(in oklab, var(--color-brand-400) 7%, transparent), transparent 70%);
   background-attachment: fixed;
+}
+
+/*
+ * "Stacked" cards: a softer copy of the card peeks out underneath, like a
+ * small pile of cards, which gives the flat layout some depth.
+ * Use with a tone class (stack-brand, stack-energy, ...) to tint that layer.
+ */
+@utility stack {
+  /* A second "sheet" peeking out under the card, plus a soft drop shadow. */
+  box-shadow:
+    0 1px 2px rgb(15 23 42 / 0.04),
+    0 7px 0 -3px var(--stack-color, var(--color-ink-700)),
+    0 18px 28px -14px rgb(15 23 42 / 0.2);
+}
+.dark .stack {
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.3),
+    0 7px 0 -3px var(--stack-color, var(--color-ink-700)),
+    0 18px 28px -14px rgb(0 0 0 / 0.6);
+}
+@utility stack-brand { --stack-color: color-mix(in oklab, var(--color-brand-400) 35%, var(--color-ink-900)); }
+@utility stack-energy { --stack-color: color-mix(in oklab, var(--color-energy) 35%, var(--color-ink-900)); }
+@utility stack-water { --stack-color: color-mix(in oklab, var(--color-water) 35%, var(--color-ink-900)); }
+@utility stack-weight { --stack-color: color-mix(in oklab, var(--color-weight) 35%, var(--color-ink-900)); }
+@utility stack-train { --stack-color: color-mix(in oklab, var(--color-train) 35%, var(--color-ink-900)); }
+
+/* Soft, layered shadow for raised surfaces. */
+@utility shadow-raised {
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 10px 28px -10px rgb(15 23 42 / 0.14);
+}
+.dark .shadow-raised { box-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 28px -12px rgb(0 0 0 / 0.6); }
+
+/*
+ * Icon tile with a slight 3D feel: a tinted gradient, a light top edge and a
+ * soft coloured shadow. The colour comes from the text colour (currentColor),
+ * so `text-energy icon-3d` gives an orange tile with an orange icon.
+ */
+@utility icon-3d {
+  background: linear-gradient(150deg,
+    color-mix(in oklab, currentColor 22%, transparent),
+    color-mix(in oklab, currentColor 9%, transparent));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.75),
+    inset 0 -2px 0 color-mix(in oklab, currentColor 16%, transparent),
+    0 6px 14px -6px color-mix(in oklab, currentColor 55%, transparent);
+}
+.dark .icon-3d {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    inset 0 -2px 0 color-mix(in oklab, currentColor 20%, transparent),
+    0 6px 14px -6px color-mix(in oklab, currentColor 40%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {

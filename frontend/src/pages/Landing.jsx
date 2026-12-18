@@ -1,8 +1,9 @@
 import { ArrowRight, Bot, Droplets, Dumbbell, LineChart, ShieldCheck, Utensils } from 'lucide-react'
 import { Link, Navigate } from 'react-router-dom'
-import { TONES } from '../components/DashboardCard'
+import FloatingStats from '../components/FloatingStats'
 import Logo from '../components/Logo'
 import ThemeToggle from '../components/ThemeToggle'
+import { IconTile } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 
 const FEATURES = [
@@ -31,6 +32,7 @@ export default function Landing() {
       </header>
 
       <section className="relative mx-auto max-w-6xl px-6 pb-20 pt-16 text-center sm:pt-24">
+        <FloatingStats />
         <p className="mx-auto w-fit rounded-full border border-ink-700 bg-ink-900 px-3 py-1 text-xs text-ink-300">
           Weight loss · muscle building · recomposition · general fitness
         </p>
@@ -49,9 +51,9 @@ export default function Landing() {
       </section>
 
       <section className="relative mx-auto grid max-w-6xl gap-4 px-6 pb-24 sm:grid-cols-2 lg:grid-cols-3">
-        {FEATURES.map(({ icon: Icon, tone, title, text }) => (
-          <div key={title} className="rounded-2xl border border-ink-700 bg-ink-900/70 p-6">
-            <div className={`grid h-10 w-10 place-items-center rounded-xl ${TONES[tone].chip}`}><Icon className="h-5 w-5" /></div>
+        {FEATURES.map(({ icon, tone, title, text }) => (
+          <div key={title} className={`stack stack-${tone} rounded-2xl border border-ink-700 bg-ink-900 p-6`}>
+            <IconTile icon={icon} tone={tone} size="md" />
             <h3 className="mt-4 font-display font-semibold">{title}</h3>
             <p className="mt-2 text-sm text-ink-300">{text}</p>
           </div>

@@ -1,4 +1,4 @@
-import { Pencil, Plus, Ruler, Scale, Trash2, TrendingDown, TrendingUp } from 'lucide-react'
+import { ClipboardList, Pencil, Plus, Ruler, Scale, Trash2, TrendingDown, TrendingUp } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { errorMessage, fieldErrors } from '../api/client'
@@ -106,15 +106,15 @@ export default function Progress() {
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <DashboardCard icon={Scale} label="Latest weight" value={kg(s.latestWeightKg)} sub={longDate(s.latestDate)} />
-            <DashboardCard icon={TrendingDown} label="Change" value={signed(s.weightChangeKg, 'kg')} sub={`since ${shortDate(s.firstDate)}`} />
-            <DashboardCard icon={Ruler} label="Waist change" value={s.waistChangeCm != null ? signed(s.waistChangeCm, 'cm') : '–'} sub="needs 2+ waist entries" />
-            <DashboardCard label="Entries" value={s.entryCount} sub="in this period" />
+            <DashboardCard icon={Scale} tone="weight" label="Latest weight" value={kg(s.latestWeightKg)} sub={longDate(s.latestDate)} />
+            <DashboardCard icon={TrendingDown} tone="brand" label="Change" value={signed(s.weightChangeKg, 'kg')} sub={`since ${shortDate(s.firstDate)}`} />
+            <DashboardCard icon={Ruler} tone="water" label="Waist change" value={s.waistChangeCm != null ? signed(s.waistChangeCm, 'cm') : '–'} sub="needs 2+ waist entries" />
+            <DashboardCard icon={ClipboardList} tone="energy" label="Entries" value={s.entryCount} sub="in this period" />
           </div>
           <p className="text-xs text-ink-400">{s.note}</p>
 
           <div className="grid gap-6 lg:grid-cols-2">
-            <ChartCard title="Weight" isEmpty={chartData.length < 2} empty="Add one more entry to draw the line.">
+            <ChartCard title="Weight" icon={Scale} tone="weight" isEmpty={chartData.length < 2} empty="Add one more entry to draw the line.">
               <div className="h-64"><ResponsiveContainer>
                 <LineChart data={chartData} margin={{ left: -8, right: 8 }}>
                   <CartesianGrid stroke={chart.grid} vertical={false} />
@@ -125,7 +125,7 @@ export default function Progress() {
                 </LineChart>
               </ResponsiveContainer></div>
             </ChartCard>
-            <ChartCard title="Waist" isEmpty={chartData.filter((d) => d.waist != null).length < 2} empty="Add waist measurements on two or more days to see this chart.">
+            <ChartCard title="Waist" icon={Ruler} tone="water" isEmpty={chartData.filter((d) => d.waist != null).length < 2} empty="Add waist measurements on two or more days to see this chart.">
               <div className="h-64"><ResponsiveContainer>
                 <LineChart data={chartData.filter((d) => d.waist != null)} margin={{ left: -8, right: 8 }}>
                   <CartesianGrid stroke={chart.grid} vertical={false} />

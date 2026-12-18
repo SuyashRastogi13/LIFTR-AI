@@ -1,4 +1,4 @@
-import { Droplets, Trash2 } from 'lucide-react'
+import { BarChart3, Droplets, GlassWater, Target, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { errorMessage } from '../api/client'
@@ -6,7 +6,7 @@ import { hydrationApi } from '../api/endpoints'
 import ChartCard from '../components/ChartCard'
 import { useChart } from '../components/chartTheme'
 import DateSwitcher from '../components/DateSwitcher'
-import { Button, Card, ErrorMessage, Field, Input, LoadingSpinner, PageHeader } from '../components/ui'
+import { Button, Card, CardTitle, ErrorMessage, Field, Input, LoadingSpinner, PageHeader } from '../components/ui'
 import WaterTracker from '../components/WaterTracker'
 import { addDays, isoDate, ml, num, shortDate, time } from '../utils/format'
 
@@ -75,9 +75,9 @@ export default function Hydration() {
 
       {!day ? <LoadingSpinner /> : (
         <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-          <Card><WaterTracker totalMl={day.totalMl} goalMl={day.goalMl} onAdd={add} adding={adding} /></Card>
-          <Card>
-            <h2 className="mb-3 font-display font-semibold">Logged {date === isoDate() ? 'today' : 'this day'}</h2>
+          <Card accent="water"><WaterTracker totalMl={day.totalMl} goalMl={day.goalMl} onAdd={add} adding={adding} /></Card>
+          <Card accent="carbs">
+            <CardTitle icon={GlassWater} tone="carbs" title={`Logged ${date === isoDate() ? 'today' : 'this day'}`} />
             {day.entries.length === 0 ? <p className="text-sm text-ink-400">No water logged yet.</p> : (
               <ul className="space-y-2">
                 {[...day.entries].reverse().map((e) => (
@@ -95,7 +95,7 @@ export default function Hydration() {
       )}
 
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-        <ChartCard title="Last 14 days" subtitle="Litres per day · dashed line is your goal" isEmpty={chartData.every((d) => d.litres === 0)} empty="Your hydration history will appear here.">
+        <ChartCard title="Last 14 days" icon={BarChart3} tone="water" subtitle="Litres per day · dashed line is your goal" isEmpty={chartData.every((d) => d.litres === 0)} empty="Your hydration history will appear here.">
           <div className="h-56"><ResponsiveContainer>
             <BarChart data={chartData} margin={{ left: -16, right: 8 }}>
               <CartesianGrid stroke={chart.grid} vertical={false} />
@@ -107,9 +107,9 @@ export default function Hydration() {
             </BarChart>
           </ResponsiveContainer></div>
         </ChartCard>
-        <Card>
-          <h2 className="font-display font-semibold">Daily goal</h2>
-          <p className="mt-1 text-sm text-ink-300">Needs change with heat, training and diet. Pick a number that’s comfortable; more isn’t always better.</p>
+        <Card accent="brand">
+          <CardTitle icon={Target} tone="brand" title="Daily goal" />
+          <p className="text-sm text-ink-300">Needs change with heat, training and diet. Pick a number that’s comfortable; more isn’t always better.</p>
           <form onSubmit={saveGoal} className="mt-4 flex items-end gap-2">
             <Field label="Goal (ml)" className="flex-1"><Input type="number" min="500" max="8000" step="50" value={goal} onChange={(e) => setGoal(e.target.value)} /></Field>
             <Button type="submit" loading={savingGoal}>Save</Button>
