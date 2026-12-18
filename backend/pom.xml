@@ -80,6 +80,13 @@
             <artifactId>flyway-database-postgresql</artifactId>
         </dependency>
 
+        <!-- Spring AI with Google Gemini. The version comes from the spring-ai-bom above.
+             The API key is read from GEMINI_API_KEY at runtime and never sent to the browser. -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-model-google-genai</artifactId>
+        </dependency>
+
         <!-- JWT -->
         <dependency>
             <groupId>io.jsonwebtoken</groupId>

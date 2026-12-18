@@ -2,7 +2,15 @@ import { useEffect, useState } from 'react'
 import { workoutApi } from '../api/endpoints'
 import { titleCase } from '../utils/format'
 
-let cache = null   // the library rarely changes, so load it once per page visit
+let cache = null    // the library rarely changes, so load it once per page visit
+let pending = null  // shared request, so 20 pickers on one plan make 1 API call, not 20
+
+const loadExercises = () => {
+  pending ??= workoutApi.exercises()
+    .then((list) => { cache = list; return list })
+    .catch((err) => { pending = null; throw err })
+  return pending
+}
 
 /** A <select> of all library exercises, grouped by muscle group. */
 export default function ExercisePicker({ value, onChange, className = '' }) {
@@ -10,7 +18,7 @@ export default function ExercisePicker({ value, onChange, className = '' }) {
 
   useEffect(() => {
     if (cache) return
-    workoutApi.exercises().then((list) => { cache = list; setExercises(list) }).catch(() => {})
+    loadExercises().then(setExercises).catch(() => {})
   }, [])
 
   const groups = [...new Set(exercises.map((e) => e.muscleGroup))]

@@ -147,7 +147,7 @@ export function Tabs({ value, onChange, options }) {
   return (
     <div className="inline-flex rounded-xl border border-ink-700 bg-ink-900 p-1" role="tablist">
       {options.map((o) => (
-        <button key={o.value} role="tab" aria-selected={value === o.value} onClick={() => onChange(o.value)}
+        <button key={o.value} type="button" role="tab" aria-selected={value === o.value} onClick={() => onChange(o.value)}
           className={`rounded-lg px-3 py-1.5 text-sm transition-colors ${value === o.value ? 'bg-ink-700 text-ink-100' : 'text-ink-300 hover:text-ink-100'}`}>
           {o.label}
         </button>

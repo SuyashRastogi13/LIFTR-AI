@@ -22,6 +22,20 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+  ai:
+    # Which chat provider Spring AI wires up. "none" switches the AI features off.
+    model:
+      chat: ${AI_PROVIDER:google-genai}
+    google:
+      genai:
+        # Free key from Google AI Studio. Empty means "AI not configured":
+        # the app still runs and the coach says so instead of failing.
+        api-key: ${GEMINI_API_KEY:}
+        chat:
+          options:
+            model: ${AI_MODEL:gemini-3.8-flash}
+            temperature: 0.4
+            max-output-tokens: 2048
 
 server:
   port: ${PORT:8080}
@@ -39,6 +53,13 @@ app:
     # Local default only. Production must set JWT_SECRET (at least 32 characters).
     secret: ${JWT_SECRET:local-dev-secret-change-me-at-least-32-chars}
     expiration-minutes: ${JWT_EXPIRATION_MINUTES:1440}
+
+  ai:
+    # Each user may send this many AI requests per hour (free-tier keys have small daily quotas).
+    requests-per-hour: ${AI_REQUESTS_PER_HOUR:20}
+    max-message-chars: 1000
+    # How many earlier chat turns the browser may send back for context.
+    max-history-turns: 8
 
 springdoc:
   swagger-ui:

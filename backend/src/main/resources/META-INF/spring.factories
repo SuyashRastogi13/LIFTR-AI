@@ -1,0 +1,3 @@
+# Runs before the app starts: switches Spring AI off when no Gemini key is set,
+# so the app still starts (and the coach explains that AI is not configured).
+org.springframework.boot.env.EnvironmentPostProcessor=com.liftr.ai.AiKeyCheck

@@ -29,3 +29,20 @@ npm run dev
 ```
 
 Health check: http://localhost:8080/actuator/health · API docs: http://localhost:8080/swagger-ui.html
+
+## Turn on the AI coach (optional)
+
+The app runs without AI: the coach then answers from your own logs and the plan
+generator offers a ready-made template. To use Google Gemini:
+
+1. Create a free API key at https://aistudio.google.com/apikey (keep it private).
+2. Start the backend with the key in an environment variable. Never put it in a file you commit.
+
+```bash
+# macOS / Linux
+cd backend
+GEMINI_API_KEY=your-key-here ./mvnw spring-boot:run
+```
+
+Optional settings: `AI_MODEL` (default `gemini-3.8-flash`; a Flash-Lite model allows more
+free requests per day) and `AI_REQUESTS_PER_HOUR` (per-user limit, default 20).

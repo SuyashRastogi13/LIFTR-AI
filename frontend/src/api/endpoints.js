@@ -71,3 +71,11 @@ export const progressApi = {
 export const dashboardApi = {
   summary: () => data(api.get('/api/dashboard/summary')),
 }
+
+// AI calls can take a while, so they get a longer timeout than the default 30 s.
+const AI_TIMEOUT = 60000
+export const aiApi = {
+  status: () => data(api.get('/api/ai/status')),
+  chat: (message, history) => data(api.post('/api/ai/chat', { message, history }, { timeout: AI_TIMEOUT })),
+  generatePlan: (body) => data(api.post('/api/ai/workout-plan', body, { timeout: AI_TIMEOUT })),
+}
