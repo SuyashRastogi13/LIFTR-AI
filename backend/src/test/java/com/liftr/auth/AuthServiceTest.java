@@ -34,6 +34,7 @@ class AuthServiceTest {
     @Mock UserService userService;
     @Mock PasswordEncoder passwordEncoder;
     @Mock JwtService jwtService;
+    @Mock LoginAttemptLimiter loginLimiter;
     @InjectMocks AuthService authService;
 
     @Test

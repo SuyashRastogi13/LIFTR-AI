@@ -82,4 +82,18 @@ class AuthApiTest extends IntegrationTest {
     void healthCheckIsPublic() throws Exception {
         mvc.perform(get("/actuator/health")).andExpect(status().isOk());
     }
+
+    @Test
+    void repeatedWrongPasswordsAreBlockedForAWhile() throws Exception {
+        String email = "brute-" + java.util.UUID.randomUUID() + "@test.com";
+        mvc.perform(withJson(post("/api/auth/register"),
+                java.util.Map.of("fullName", "B", "email", email, "password", "secret123"))).andExpect(status().isCreated());
+        for (int i = 0; i < 5; i++) {
+            mvc.perform(withJson(post("/api/auth/login"), java.util.Map.of("email", email, "password", "wrong123")))
+                    .andExpect(status().isUnauthorized());
+        }
+        // Even the right password is refused now, so guessing can't continue.
+        mvc.perform(withJson(post("/api/auth/login"), java.util.Map.of("email", email, "password", "secret123")))
+                .andExpect(status().isTooManyRequests());
+    }
 }

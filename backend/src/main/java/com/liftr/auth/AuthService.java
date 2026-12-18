@@ -28,6 +28,7 @@ public class AuthService {
     private final UserService userService;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final LoginAttemptLimiter loginLimiter;
 
     @Transactional
     public AuthResponse register(RegisterRequest request) {
@@ -42,10 +43,17 @@ public class AuthService {
 
     @Transactional(readOnly = true)
     public AuthResponse login(LoginRequest request) {
-        User user = userRepository.findByEmailIgnoreCase(normalize(request.email()))
+        String email = normalize(request.email());
+        loginLimiter.checkAllowed(email);
+        User user = userRepository.findByEmailIgnoreCase(email)
                 .filter(u -> passwordEncoder.matches(request.password(), u.getPasswordHash()))
-                // Same message for "no such email" and "wrong password", so attackers can't probe which emails exist.
-                .orElseThrow(() -> new BadCredentialsException("Invalid email or password"));
+                .orElse(null);
+        if (user == null) {
+            loginLimiter.recordFailure(email);
+            // Same message for "no such email" and "wrong password", so attackers can't probe which emails exist.
+            throw new BadCredentialsException("Invalid email or password");
+        }
+        loginLimiter.recordSuccess(email);
         return toResponse(user);
     }
 
