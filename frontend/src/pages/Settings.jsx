@@ -1,3 +1,4 @@
+import { Settings as SettingsIcon } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { errorMessage, fieldErrors } from '../api/client'
 import { fitnessApi, userApi } from '../api/endpoints'
@@ -156,7 +157,7 @@ export default function Settings() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Settings" subtitle="Your profile, targets and account." />
+      <PageHeader icon={SettingsIcon} tone="brand" title="Settings" subtitle="Your profile, targets and account." />
       <Tabs value={tab} onChange={setTab} options={[{ value: 'profile', label: 'Profile' }, { value: 'targets', label: 'Targets' }, { value: 'account', label: 'Account' }]} />
       <ErrorMessage message={error} onRetry={load} />
 

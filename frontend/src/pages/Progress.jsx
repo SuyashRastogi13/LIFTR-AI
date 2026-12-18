@@ -1,4 +1,4 @@
-import { Pencil, Plus, Ruler, Scale, Trash2, TrendingDown } from 'lucide-react'
+import { Pencil, Plus, Ruler, Scale, Trash2, TrendingDown, TrendingUp } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { errorMessage, fieldErrors } from '../api/client'
@@ -94,7 +94,7 @@ export default function Progress() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Progress" subtitle="Track weight and measurements to see the real trend."
+      <PageHeader icon={TrendingUp} tone="weight" title="Progress" subtitle="Track weight and measurements to see the real trend."
         actions={<Button onClick={() => setEditing(null)}><Plus className="h-4 w-4" />Add entry</Button>} />
       <Tabs value={range} onChange={setRange} options={[
         { value: 'WEEK', label: 'Week' }, { value: 'MONTH', label: 'Month' }, { value: 'QUARTER', label: '3 months' }, { value: 'ALL', label: 'All' }]} />
@@ -121,7 +121,7 @@ export default function Progress() {
                   <XAxis dataKey="date" tick={chart.tick} tickLine={false} axisLine={false} minTickGap={16} />
                   <YAxis tick={chart.tick} tickLine={false} axisLine={false} domain={['dataMin - 1', 'dataMax + 1']} unit=" kg" width={64} />
                   <Tooltip {...chart.tooltip} formatter={(v) => [kg(v), 'Weight']} />
-                  <Line type="monotone" dataKey="weight" stroke={chart.brand} strokeWidth={2.5} dot={{ r: 3, fill: chart.brand }} />
+                  <Line type="monotone" dataKey="weight" stroke={chart.weight} strokeWidth={2.5} dot={{ r: 3, fill: chart.weight }} />
                 </LineChart>
               </ResponsiveContainer></div>
             </ChartCard>

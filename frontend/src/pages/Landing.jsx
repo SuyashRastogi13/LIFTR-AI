@@ -1,16 +1,17 @@
 import { ArrowRight, Bot, Droplets, Dumbbell, LineChart, ShieldCheck, Utensils } from 'lucide-react'
 import { Link, Navigate } from 'react-router-dom'
+import { TONES } from '../components/DashboardCard'
 import Logo from '../components/Logo'
 import ThemeToggle from '../components/ThemeToggle'
 import { useAuth } from '../context/AuthContext'
 
 const FEATURES = [
-  { icon: Utensils, title: 'Nutrition tracking', text: 'Log meals from a food database or your own recipes. Calories and macros add up against your targets.' },
-  { icon: Dumbbell, title: 'Workouts and plans', text: 'Record sets, reps and weight. Follow a template or your own weekly plan, and watch personal records grow.' },
-  { icon: Bot, title: 'AI coach', text: 'Ask how your week went or what to train tomorrow. Answers are based on your own logs, not generic advice.' },
-  { icon: Droplets, title: 'Hydration', text: 'Quick-add water in one tap and see how close you are to the goal you set.' },
-  { icon: LineChart, title: 'Progress charts', text: 'Weight and measurements over weeks and months, so you see the trend instead of daily noise.' },
-  { icon: ShieldCheck, title: 'Private by design', text: 'Your data is only ever visible to you. Passwords are hashed and every request is checked.' },
+  { icon: Utensils, tone: 'energy', title: 'Nutrition tracking', text: 'Log meals from a food database or your own recipes. Calories and macros add up against your targets.' },
+  { icon: Dumbbell, tone: 'train', title: 'Workouts and plans', text: 'Record sets, reps and weight. Follow a template or your own weekly plan, and watch personal records grow.' },
+  { icon: Bot, tone: 'brand', title: 'AI coach', text: 'Ask how your week went or what to train tomorrow. Answers are based on your own logs, not generic advice.' },
+  { icon: Droplets, tone: 'water', title: 'Hydration', text: 'Quick-add water in one tap and see how close you are to the goal you set.' },
+  { icon: LineChart, tone: 'weight', title: 'Progress charts', text: 'Weight and measurements over weeks and months, so you see the trend instead of daily noise.' },
+  { icon: ShieldCheck, tone: 'brand', title: 'Private by design', text: 'Your data is only ever visible to you. Passwords are hashed and every request is checked.' },
 ]
 
 export default function Landing() {
@@ -48,9 +49,9 @@ export default function Landing() {
       </section>
 
       <section className="relative mx-auto grid max-w-6xl gap-4 px-6 pb-24 sm:grid-cols-2 lg:grid-cols-3">
-        {FEATURES.map(({ icon: Icon, title, text }) => (
+        {FEATURES.map(({ icon: Icon, tone, title, text }) => (
           <div key={title} className="rounded-2xl border border-ink-700 bg-ink-900/70 p-6">
-            <div className="grid h-10 w-10 place-items-center rounded-xl bg-brand-400/10 text-brand-400"><Icon className="h-5 w-5" /></div>
+            <div className={`grid h-10 w-10 place-items-center rounded-xl ${TONES[tone].chip}`}><Icon className="h-5 w-5" /></div>
             <h3 className="mt-4 font-display font-semibold">{title}</h3>
             <p className="mt-2 text-sm text-ink-300">{text}</p>
           </div>

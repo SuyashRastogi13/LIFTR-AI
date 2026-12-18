@@ -1,4 +1,4 @@
-import { Trash2 } from 'lucide-react'
+import { Droplets, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { errorMessage } from '../api/client'
@@ -69,7 +69,7 @@ export default function Hydration() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Hydration" subtitle="Tap to log a drink. Set a goal that suits your day." />
+      <PageHeader icon={Droplets} tone="water" title="Hydration" subtitle="Tap to log a drink. Set a goal that suits your day." />
       <DateSwitcher date={date} onChange={setDate} />
       <ErrorMessage message={error} onRetry={load} />
 
@@ -103,7 +103,7 @@ export default function Hydration() {
               <YAxis tick={chart.tick} tickLine={false} axisLine={false} tickFormatter={(v) => `${num(v, 1)} L`} width={56} />
               <Tooltip {...chart.tooltip} formatter={(v) => [`${num(v, 2)} L`, 'Water']} />
               {day && <ReferenceLine y={day.goalMl / 1000} stroke={chart.axis} strokeDasharray="4 4" ifOverflow="extendDomain" />}
-              <Bar dataKey="litres" fill={chart.sky} radius={[6, 6, 0, 0]} maxBarSize={28} />
+              <Bar dataKey="litres" fill={chart.water} radius={[6, 6, 0, 0]} maxBarSize={28} />
             </BarChart>
           </ResponsiveContainer></div>
         </ChartCard>

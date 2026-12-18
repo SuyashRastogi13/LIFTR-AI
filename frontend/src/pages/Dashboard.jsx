@@ -1,4 +1,4 @@
-import { Activity, ArrowRight, Beef, Bot, Droplets, Dumbbell, Flame, Plus, Scale, Utensils } from 'lucide-react'
+import { Activity, ArrowRight, Bot, Droplets, Dumbbell, Plus, Scale, Utensils } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
@@ -6,8 +6,9 @@ import { errorMessage } from '../api/client'
 import { dashboardApi } from '../api/endpoints'
 import ChartCard from '../components/ChartCard'
 import { useChart } from '../components/chartTheme'
-import DashboardCard from '../components/DashboardCard'
-import { Card, EmptyState, ErrorMessage, LoadingSpinner, PageHeader, ProgressBar } from '../components/ui'
+import DashboardCard, { TONES } from '../components/DashboardCard'
+import ProgressRing from '../components/ProgressRing'
+import { Card, EmptyState, ErrorMessage, LoadingSpinner, ProgressBar } from '../components/ui'
 import { grams, kcal, kg, longDate, ml, num, shortDate, signed, time, titleCase } from '../utils/format'
 
 const ACTIVITY_ICONS = { FOOD: Utensils, WATER: Droplets, WORKOUT: Dumbbell }
@@ -34,7 +35,7 @@ export default function Dashboard() {
 
   const macroData = [
     { name: 'Protein', value: Number(nutrition.totals.proteinG) * 4, grams: nutrition.totals.proteinG, color: chart.brand },
-    { name: 'Carbs', value: Number(nutrition.totals.carbsG) * 4, grams: nutrition.totals.carbsG, color: chart.sky },
+    { name: 'Carbs', value: Number(nutrition.totals.carbsG) * 4, grams: nutrition.totals.carbsG, color: chart.carbs },
     { name: 'Fat', value: Number(nutrition.totals.fatG) * 9, grams: nutrition.totals.fatG, color: chart.amber },
   ]
   const caloriesData = data.caloriesLast7Days.map((d) => ({ date: shortDate(d.date), calories: Number(d.totals.calories) }))
@@ -44,32 +45,50 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title={location.state?.welcome ? `Welcome, ${firstName}` : `Hi, ${firstName}`}
-        subtitle={`${longDate(data.date)}${data.goal ? ` · Goal: ${titleCase(data.goal)}` : ''}`}
-        actions={<>
-          <Link to="/nutrition" className="inline-flex h-10 items-center gap-2 rounded-xl bg-brand-400 px-4 text-sm font-medium text-ink-950 hover:bg-brand-300"><Plus className="h-4 w-4" />Log food</Link>
-          <Link to="/workouts" className="inline-flex h-10 items-center gap-2 rounded-xl border border-ink-600 bg-ink-700 px-4 text-sm hover:bg-ink-600"><Dumbbell className="h-4 w-4" />Log workout</Link>
-        </>}
-      />
+      {/* Today panel: the one bold element on the page. Rings fill as the day's logs add up. */}
+      <div className="grid gap-4 lg:grid-cols-3">
+        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-hero-from to-hero-to p-6 text-white shadow-lg shadow-emerald-950/10 sm:p-7 lg:col-span-2">
+          <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full border-[28px] border-white/5" aria-hidden />
+          <div className="pointer-events-none absolute -bottom-32 right-24 h-64 w-64 rounded-full border-[20px] border-white/5" aria-hidden />
+          <div className="relative flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <p className="text-sm text-emerald-100/80">{longDate(data.date)}</p>
+              <h1 className="mt-1 font-display text-3xl font-bold tracking-tight">
+                {location.state?.welcome ? `Welcome, ${firstName}` : `Hi, ${firstName}`}
+              </h1>
+              {data.goal && <span className="mt-2 inline-block rounded-full bg-white/12 px-3 py-1 text-xs text-emerald-50">Goal: {titleCase(data.goal)}</span>}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Link to="/nutrition" className="inline-flex h-10 items-center gap-2 rounded-xl bg-white px-4 text-sm font-medium text-emerald-900 hover:bg-emerald-50"><Plus className="h-4 w-4" />Log food</Link>
+              <Link to="/workouts" className="inline-flex h-10 items-center gap-2 rounded-xl bg-white/12 px-4 text-sm font-medium text-white hover:bg-white/20"><Dumbbell className="h-4 w-4" />Log workout</Link>
+            </div>
+          </div>
+          <div className="relative mt-7 grid grid-cols-3 gap-3 sm:gap-6">
+            {[
+              { label: 'Calories', value: Number(nutrition.totals.calories), max: t ? Number(t.calories) : 0, color: '#fdba74', shown: num(nutrition.totals.calories), of: t ? `of ${num(t.calories)} kcal` : 'no target' },
+              { label: 'Protein', value: Number(nutrition.totals.proteinG), max: t ? Number(t.proteinG) : 0, color: '#6ee7b7', shown: grams(nutrition.totals.proteinG), of: t ? `of ${grams(t.proteinG)}` : 'no target' },
+              { label: 'Water', value: hydration.totalMl, max: hydration.goalMl, color: '#67e8f9', shown: ml(hydration.totalMl), of: `of ${ml(hydration.goalMl)}` },
+            ].map((r) => (
+              <div key={r.label} className="flex flex-col items-center gap-2 text-center sm:flex-row sm:text-left">
+                <ProgressRing value={r.value} max={r.max} color={r.color} label={r.label} size={84} stroke={8}>
+                  <span className="text-sm font-semibold">{r.max > 0 ? `${Math.min(999, Math.round((r.value / r.max) * 100))}%` : '–'}</span>
+                </ProgressRing>
+                <div>
+                  <p className="text-xs text-emerald-100/80">{r.label}</p>
+                  <p className="font-display text-lg font-semibold leading-tight">{r.shown}</p>
+                  <p className="text-xs text-emerald-100/70">{r.of}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
 
-      {/* Summary cards */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-        <DashboardCard icon={Scale} label="Current weight" value={weight.currentKg ? kg(weight.currentKg) : '–'}
-          sub={weight.changeLast30DaysKg != null ? `${signed(weight.changeLast30DaysKg, 'kg')} in 30 days` : 'Log weight in Progress'} />
-        <DashboardCard icon={Flame} label="Calories today" value={num(nutrition.totals.calories)}
-          sub={t ? `of ${num(t.calories)} kcal target` : 'No target yet'}>
-          {t && <ProgressBar value={Number(nutrition.totals.calories)} max={Number(t.calories)} label="Calories" />}
-        </DashboardCard>
-        <DashboardCard icon={Beef} label="Protein today" value={grams(nutrition.totals.proteinG)}
-          sub={t ? `of ${grams(t.proteinG)}` : ''}>
-          {t && <ProgressBar value={Number(nutrition.totals.proteinG)} max={Number(t.proteinG)} label="Protein" />}
-        </DashboardCard>
-        <DashboardCard icon={Droplets} label="Water today" value={ml(hydration.totalMl)} sub={`of ${ml(hydration.goalMl)}`}>
-          <ProgressBar value={hydration.totalMl} max={hydration.goalMl} color="bg-sky-400" label="Water" />
-        </DashboardCard>
-        <DashboardCard icon={Dumbbell} label="Workouts this week" value={workouts.thisWeek} accent={workouts.streakWeeks > 1}
-          sub={workouts.streakWeeks > 0 ? `${workouts.streakWeeks}-week streak` : 'Start a streak this week'} className="col-span-2 lg:col-span-1" />
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-1">
+          <DashboardCard icon={Scale} tone="weight" label="Current weight" value={weight.currentKg ? kg(weight.currentKg) : '–'}
+            sub={weight.changeLast30DaysKg != null ? `${signed(weight.changeLast30DaysKg, 'kg')} in 30 days` : 'Log weight in Progress'} />
+          <DashboardCard icon={Dumbbell} tone="train" label="Workouts this week" value={workouts.thisWeek}
+            sub={workouts.streakWeeks > 0 ? `${workouts.streakWeeks}-week streak` : 'Start a streak this week'} />
+        </div>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -131,7 +150,7 @@ export default function Dashboard() {
                         <span className="flex items-center gap-2"><span className="h-2 w-2 rounded-full" style={{ background: m.color }} />{m.name}</span>
                         <span className="text-ink-300">{num(m.grams)}{target ? ` / ${num(target)}` : ''} g</span>
                       </div>
-                      {target && <ProgressBar value={Number(m.grams)} max={Number(target)} label={m.name} />}
+                      {target && <ProgressBar value={Number(m.grams)} max={Number(target)} label={m.name} color={{ Protein: 'bg-brand-400', Carbs: 'bg-carbs', Fat: 'bg-fat' }[m.name]} />}
                     </li>
                   )
                 })}
@@ -151,7 +170,7 @@ export default function Dashboard() {
                 const Icon = ACTIVITY_ICONS[a.type] ?? Activity
                 return (
                   <li key={i} className="flex items-center gap-3 text-sm">
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-ink-800 text-brand-400"><Icon className="h-4 w-4" /></span>
+                    <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${TONES[{ FOOD: 'energy', WATER: 'water', WORKOUT: 'train' }[a.type] ?? 'brand'].chip}`}><Icon className="h-4 w-4" /></span>
                     <span className="min-w-0 flex-1 truncate">{a.title}</span>
                     <span className="shrink-0 text-xs text-ink-400">{a.type === 'WORKOUT' ? 'workout' : time(a.at)}</span>
                   </li>
@@ -173,7 +192,7 @@ export default function Dashboard() {
                 <XAxis dataKey="date" tick={chart.tick} tickLine={false} axisLine={false} minTickGap={24} />
                 <YAxis tick={chart.tick} tickLine={false} axisLine={false} domain={['dataMin - 1', 'dataMax + 1']} unit=" kg" width={64} />
                 <Tooltip {...chart.tooltip} formatter={(v) => [kg(v), 'Weight']} />
-                <Line type="monotone" dataKey="weight" stroke={chart.brand} strokeWidth={2.5} dot={{ r: 3, fill: chart.brand }} />
+                <Line type="monotone" dataKey="weight" stroke={chart.weight} strokeWidth={2.5} dot={{ r: 3, fill: chart.weight }} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -189,7 +208,7 @@ export default function Dashboard() {
                 <YAxis tick={chart.tick} tickLine={false} axisLine={false} width={56} />
                 <Tooltip {...chart.tooltip} formatter={(v) => [kcal(v), 'Calories']} />
                 {t && <ReferenceLine y={Number(t.calories)} stroke={chart.axis} strokeDasharray="4 4" ifOverflow="extendDomain" />}
-                <Bar dataKey="calories" fill={chart.brand} radius={[6, 6, 0, 0]} maxBarSize={36} />
+                <Bar dataKey="calories" fill={chart.energy} radius={[6, 6, 0, 0]} maxBarSize={36} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -203,7 +222,7 @@ export default function Dashboard() {
                 <XAxis dataKey="week" tick={chart.tick} tickLine={false} axisLine={false} />
                 <YAxis allowDecimals={false} tick={chart.tick} tickLine={false} axisLine={false} />
                 <Tooltip {...chart.tooltip} formatter={(v) => [v, 'Workouts']} labelFormatter={(l) => `Week of ${l}`} />
-                <Bar dataKey="workouts" fill={chart.brand} radius={[6, 6, 0, 0]} maxBarSize={36} />
+                <Bar dataKey="workouts" fill={chart.train} radius={[6, 6, 0, 0]} maxBarSize={36} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -219,7 +238,7 @@ export default function Dashboard() {
                 <YAxis tick={chart.tick} tickLine={false} axisLine={false} tickFormatter={(v) => `${num(v, 1)} L`} width={56} />
                 <Tooltip {...chart.tooltip} formatter={(v) => [`${num(v, 2)} L`, 'Water']} />
                 <ReferenceLine y={hydration.goalMl / 1000} stroke={chart.axis} strokeDasharray="4 4" ifOverflow="extendDomain" />
-                <Bar dataKey="litres" fill={chart.sky} radius={[6, 6, 0, 0]} maxBarSize={36} />
+                <Bar dataKey="litres" fill={chart.water} radius={[6, 6, 0, 0]} maxBarSize={36} />
               </BarChart>
             </ResponsiveContainer>
           </div>

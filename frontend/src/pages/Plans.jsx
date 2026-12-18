@@ -105,7 +105,7 @@ export default function Plans() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Workout plans" subtitle="Your weekly routine. Start from a template, build your own, or let the AI draft one."
+      <PageHeader icon={CalendarRange} tone="train" title="Workout plans" subtitle="Your weekly routine. Start from a template, build your own, or let the AI draft one."
         actions={<>
           <Link to="/coach?tab=plan" className="inline-flex h-10 items-center gap-2 rounded-xl border border-ink-600 bg-ink-700 px-4 text-sm hover:bg-ink-600"><Sparkles className="h-4 w-4 text-brand-400" />Generate with AI</Link>
           <Button onClick={() => setEditing(null)}><Plus className="h-4 w-4" />New plan</Button>

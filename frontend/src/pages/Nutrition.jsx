@@ -67,7 +67,7 @@ export default function Nutrition() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Nutrition" subtitle="Log what you eat. Totals are worked out for you."
+      <PageHeader icon={Utensils} tone="energy" title="Nutrition" subtitle="Log what you eat. Totals are worked out for you."
         actions={<Button onClick={() => setFormEntry(null)}><Plus className="h-4 w-4" />Add food</Button>} />
 
       <DateSwitcher date={date} onChange={setDate} />
@@ -81,7 +81,7 @@ export default function Nutrition() {
                 <p className="text-sm text-ink-300">Calories</p>
                 <p className="mt-1 font-display text-4xl font-bold tracking-tight">{num(day.totals.calories)}</p>
                 <p className="text-sm text-ink-400">{t ? `of ${kcal(t.calories)} target` : 'Set up your profile for targets'}</p>
-                {t && <div className="mt-3"><ProgressBar value={Number(day.totals.calories)} max={Number(t.calories)} label="Calories" /></div>}
+                {t && <div className="mt-3"><ProgressBar value={Number(day.totals.calories)} max={Number(t.calories)} color="bg-energy" label="Calories" /></div>}
                 {day.remaining && (
                   <p className={`mt-2 text-sm ${Number(day.remaining.calories) < 0 ? 'text-amber-300' : 'text-brand-400'}`}>
                     {Number(day.remaining.calories) < 0 ? `${num(-day.remaining.calories)} kcal over` : `${num(day.remaining.calories)} kcal left`}
@@ -90,8 +90,8 @@ export default function Nutrition() {
               </div>
               <div className="grid gap-5 sm:grid-cols-3">
                 <Macro label="Protein" value={day.totals.proteinG} target={t?.proteinG} />
-                <Macro label="Carbs" value={day.totals.carbsG} target={t?.carbsG} color="bg-sky-400" />
-                <Macro label="Fat" value={day.totals.fatG} target={t?.fatG} color="bg-amber-400" />
+                <Macro label="Carbs" value={day.totals.carbsG} target={t?.carbsG} color="bg-carbs" />
+                <Macro label="Fat" value={day.totals.fatG} target={t?.fatG} color="bg-fat" />
               </div>
             </div>
           </Card>
@@ -133,7 +133,7 @@ export default function Nutrition() {
               <YAxis tick={chart.tick} tickLine={false} axisLine={false} width={56} />
               <Tooltip {...chart.tooltip} formatter={(v) => [kcal(v), 'Calories']} />
               {t && <ReferenceLine y={Number(t.calories)} stroke={chart.axis} strokeDasharray="4 4" ifOverflow="extendDomain" />}
-              <Bar dataKey="calories" fill={chart.brand} radius={[6, 6, 0, 0]} maxBarSize={28} />
+              <Bar dataKey="calories" fill={chart.energy} radius={[6, 6, 0, 0]} maxBarSize={28} />
             </BarChart>
           </ResponsiveContainer>
         </div>

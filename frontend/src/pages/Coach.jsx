@@ -1,4 +1,4 @@
-import { Loader2, Send, Sparkles, Trash2 } from 'lucide-react'
+import { Bot, Loader2, Send, Sparkles, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { errorMessage, fieldErrors } from '../api/client'
@@ -217,7 +217,7 @@ export default function Coach() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="AI Coach" subtitle="Advice based on your own data, plus workout plans you can edit and save." />
+      <PageHeader icon={Bot} tone="brand" title="AI Coach" subtitle="Advice based on your own data, plus workout plans you can edit and save." />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Tabs value={tab} onChange={(t) => setParams(t === 'plan' ? { tab: 'plan' } : {})}
           options={[{ value: 'chat', label: 'Chat' }, { value: 'plan', label: 'Generate plan' }]} />

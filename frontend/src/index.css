@@ -21,7 +21,7 @@
   --font-sans: "Inter Variable", system-ui, sans-serif;
   --font-display: "Space Grotesk Variable", "Inter Variable", sans-serif;
 
-  --color-ink-950: #f4f6f8;
+  --color-ink-950: #f2f5f4;
   --color-ink-900: #ffffff;
   --color-ink-800: #f1f4f6;
   --color-ink-700: #e3e8ec;
@@ -36,6 +36,21 @@
   --color-brand-300: #065f46;
   --color-brand-400: #047857;
   --color-brand-500: #064e3b;
+
+  /*
+   * One colour per thing we measure, used for its icon, bar, ring and chart
+   * everywhere, so "orange = calories" and "cyan = water" become familiar.
+   */
+  --color-energy: #ea580c;
+  --color-carbs: #0284c7;
+  --color-fat: #d97706;
+  --color-water: #0891b2;
+  --color-weight: #7c3aed;
+  --color-train: #4f46e5;
+
+  /* The dashboard's "today" panel. */
+  --color-hero-from: #064e3b;
+  --color-hero-to: #0f766e;
 
   /* Darker warning/error text so it stays readable on white. */
   --color-red-200: #991b1b;
@@ -61,6 +76,16 @@
   --color-brand-400: #34d399;
   --color-brand-500: #10b981;
 
+  --color-energy: #fb923c;
+  --color-carbs: #38bdf8;
+  --color-fat: #fbbf24;
+  --color-water: #22d3ee;
+  --color-weight: #a78bfa;
+  --color-train: #818cf8;
+
+  --color-hero-from: #0d3b2e;
+  --color-hero-to: #134e4a;
+
   --color-red-200: #fecaca;
   --color-red-300: #fca5a5;
   --color-amber-200: #fde68a;
@@ -71,4 +96,11 @@ html { color-scheme: light; }
 html.dark { color-scheme: dark; }
 body {
   @apply bg-ink-950 text-ink-100 font-sans antialiased transition-colors;
+  /* A faint green wash at the top of every page, so it isn't flat grey. */
+  background-image: radial-gradient(80rem 28rem at 70% -10%, color-mix(in oklab, var(--color-brand-400) 7%, transparent), transparent 70%);
+  background-attachment: fixed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }

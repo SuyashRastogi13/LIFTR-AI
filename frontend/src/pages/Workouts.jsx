@@ -60,7 +60,7 @@ export default function Workouts() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Workouts" subtitle="Record what you lifted and watch the numbers climb."
+      <PageHeader icon={Dumbbell} tone="train" title="Workouts" subtitle="Record what you lifted and watch the numbers climb."
         actions={<Button onClick={() => setEditing(null)}><Plus className="h-4 w-4" />Log workout</Button>} />
       <ErrorMessage message={error} onRetry={load} />
 
@@ -124,7 +124,7 @@ export default function Workouts() {
                 <XAxis dataKey="week" tick={chart.tick} tickLine={false} axisLine={false} minTickGap={8} />
                 <YAxis allowDecimals={false} tick={chart.tick} tickLine={false} axisLine={false} />
                 <Tooltip {...chart.tooltip} labelFormatter={(l) => `Week of ${l}`} formatter={(v) => [v, 'Workouts']} />
-                <Bar dataKey="workouts" fill={chart.brand} radius={[6, 6, 0, 0]} maxBarSize={28} />
+                <Bar dataKey="workouts" fill={chart.train} radius={[6, 6, 0, 0]} maxBarSize={28} />
               </BarChart>
             </ResponsiveContainer></div>
           </ChartCard>
@@ -135,7 +135,7 @@ export default function Workouts() {
                 <XAxis dataKey="week" tick={chart.tick} tickLine={false} axisLine={false} minTickGap={8} />
                 <YAxis tick={chart.tick} tickLine={false} axisLine={false} width={60} />
                 <Tooltip {...chart.tooltip} labelFormatter={(l) => `Week of ${l}`} formatter={(v) => [`${num(v)} kg`, 'Volume']} />
-                <Line type="monotone" dataKey="volume" stroke={chart.brand} strokeWidth={2.5} dot={{ r: 3, fill: chart.brand }} />
+                <Line type="monotone" dataKey="volume" stroke={chart.train} strokeWidth={2.5} dot={{ r: 3, fill: chart.train }} />
               </LineChart>
             </ResponsiveContainer></div>
           </ChartCard>

@@ -7,7 +7,7 @@ export function Button({ variant = 'primary', size = 'md', loading = false, clas
   const base = 'inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400'
   const sizes = { sm: 'h-8 px-3 text-sm', md: 'h-10 px-4 text-sm', lg: 'h-12 px-6 text-base' }
   const variants = {
-    primary: 'bg-brand-400 text-ink-950 hover:bg-brand-300',
+    primary: 'bg-brand-400 text-white shadow-sm shadow-brand-500/20 hover:bg-brand-300 dark:text-ink-950',
     secondary: 'bg-ink-700 text-ink-100 hover:bg-ink-600 border border-ink-600',
     ghost: 'text-ink-300 hover:text-ink-100 hover:bg-ink-700',
     danger: 'bg-red-500/15 text-red-300 hover:bg-red-500/25 border border-red-500/30',
@@ -53,12 +53,27 @@ export function Card({ className = '', children }) {
   return <section className={`rounded-2xl border border-ink-700 bg-ink-900 p-5 shadow-sm shadow-slate-900/[0.03] dark:shadow-none ${className}`}>{children}</section>
 }
 
-export function PageHeader({ title, subtitle, actions }) {
+const HEADER_TONES = {
+  brand: 'bg-brand-400 text-white dark:text-ink-950',
+  energy: 'bg-energy text-white dark:text-ink-950',
+  water: 'bg-water text-white dark:text-ink-950',
+  weight: 'bg-weight text-white dark:text-ink-950',
+  train: 'bg-train text-white dark:text-ink-950',
+}
+
+export function PageHeader({ title, subtitle, actions, icon: Icon, tone = 'brand' }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-ink-300">{subtitle}</p>}
+      <div className="flex items-center gap-4">
+        {Icon && (
+          <span className={`hidden h-12 w-12 shrink-0 place-items-center rounded-2xl shadow-sm sm:grid ${HEADER_TONES[tone] ?? HEADER_TONES.brand}`}>
+            <Icon className="h-6 w-6" aria-hidden />
+          </span>
+        )}
+        <div>
+          <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
+          {subtitle && <p className="mt-1 text-sm text-ink-300">{subtitle}</p>}
+        </div>
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>

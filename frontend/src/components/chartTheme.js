@@ -6,12 +6,14 @@ import { useTheme } from '../context/ThemeContext'
 const palettes = {
   light: {
     brand: '#10a372', sky: '#0ea5e9', amber: '#f59e0b', rose: '#f43f5e',
+    energy: '#f97316', carbs: '#0ea5e9', water: '#06b6d4', weight: '#8b5cf6', train: '#6366f1',
     grid: '#e8edf1', axis: '#8a94a0',
     tooltipBg: '#ffffff', tooltipBorder: '#e3e8ec', tooltipText: '#141b24', tooltipLabel: '#6b7684',
     cursor: 'rgba(15,23,42,0.04)',
   },
   dark: {
     brand: '#34d399', sky: '#38bdf8', amber: '#fbbf24', rose: '#fb7185',
+    energy: '#fb923c', carbs: '#38bdf8', water: '#22d3ee', weight: '#a78bfa', train: '#818cf8',
     grid: '#262d33', axis: '#7d8792',
     tooltipBg: '#1b2126', tooltipBorder: '#343c43', tooltipText: '#e7ebee', tooltipLabel: '#a4adb6',
     cursor: 'rgba(255,255,255,0.04)',

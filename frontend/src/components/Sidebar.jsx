@@ -11,7 +11,7 @@ export function NavList({ onNavigate }) {
       {navItems.map(({ to, label, icon: Icon }) => (
         <NavLink key={to} to={to} onClick={onNavigate}
           className={({ isActive }) => `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors ${
-            isActive ? 'bg-brand-400/10 font-medium text-brand-400' : 'text-ink-300 hover:bg-ink-800 hover:text-ink-100'}`}>
+            isActive ? 'bg-brand-400 font-medium text-white shadow-sm shadow-brand-500/20 dark:text-ink-950' : 'text-ink-300 hover:bg-ink-800 hover:text-ink-100'}`}>
           <Icon className="h-[18px] w-[18px]" aria-hidden />
           {label}
         </NavLink>
@@ -40,7 +40,7 @@ export function UserBox() {
 /** Desktop sidebar (hidden below the lg breakpoint, where Navbar takes over). */
 export default function Sidebar() {
   return (
-    <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-ink-800 bg-ink-950 p-4 lg:flex">
+    <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-ink-700 bg-ink-900 p-4 lg:flex">
       <div className="flex items-center justify-between pb-6 pl-2 pt-2"><Logo /><ThemeToggle /></div>
       <div className="flex-1 overflow-y-auto"><NavList /></div>
       <UserBox />
