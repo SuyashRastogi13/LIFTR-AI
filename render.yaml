@@ -1,0 +1,27 @@
+# Render Blueprint for the backend. In Render: New > Blueprint, pick this repo.
+# Values marked "sync: false" are secrets you type into the Render dashboard;
+# they are never stored in this file or in Git.
+services:
+  - type: web
+    name: liftr-backend
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    branch: main
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: DB_URL            # from Neon, in JDBC form, e.g. jdbc:postgresql://<host>/<db>?sslmode=require
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET        # Render generates a long random value
+        generateValue: true
+      - key: CORS_ALLOWED_ORIGINS   # your Vercel URL, e.g. https://liftr-ai.vercel.app
+        sync: false
+      - key: GEMINI_API_KEY    # optional; without it the AI features fall back
+        sync: false
