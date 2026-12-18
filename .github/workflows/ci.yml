@@ -44,3 +44,10 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
+
+  # Builds the same image Render builds, so a broken Dockerfile shows up here first.
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t liftr-ai .
