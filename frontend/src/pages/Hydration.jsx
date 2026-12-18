@@ -99,9 +99,9 @@ export default function Hydration() {
             <BarChart data={chartData} margin={{ left: -16, right: 8 }}>
               <CartesianGrid stroke={chart.grid} vertical={false} />
               <XAxis dataKey="date" tick={chart.tick} tickLine={false} axisLine={false} minTickGap={12} />
-              <YAxis tick={chart.tick} tickLine={false} axisLine={false} unit=" L" width={52} />
+              <YAxis tick={chart.tick} tickLine={false} axisLine={false} tickFormatter={(v) => `${num(v, 1)} L`} width={56} />
               <Tooltip {...chart.tooltip} formatter={(v) => [`${num(v, 2)} L`, 'Water']} />
-              {day && <ReferenceLine y={day.goalMl / 1000} stroke={chart.axis} strokeDasharray="4 4" />}
+              {day && <ReferenceLine y={day.goalMl / 1000} stroke={chart.axis} strokeDasharray="4 4" ifOverflow="extendDomain" />}
               <Bar dataKey="litres" fill={chart.sky} radius={[6, 6, 0, 0]} maxBarSize={28} />
             </BarChart>
           </ResponsiveContainer></div>

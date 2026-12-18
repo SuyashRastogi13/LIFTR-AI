@@ -1,14 +1,66 @@
 # LIFTR AI
 
-An AI-powered personal fitness and lifestyle platform: track nutrition, workouts,
-hydration and body progress, and get guidance from an AI coach that reads your own data.
+An AI-powered personal fitness platform. Track what you eat, your workouts, water
+and body measurements, follow a weekly training plan, and ask an AI coach that reads
+your own logs for advice.
 
-> Work in progress. A full README (features, screenshots, API docs, deployment) comes at the end of the project.
+Built as a first-semester academic project with a React frontend, a Spring Boot
+backend and PostgreSQL.
+
+![Dashboard](docs/screenshots/dashboard.png)
+
+## Features
+
+| Area | What you can do |
+|------|-----------------|
+| **Account** | Register, log in (JWT), change password. Five wrong passwords lock that email for 15 minutes. |
+| **Onboarding** | Enter age, height, weight, sex, goal, activity level and experience. The app works out BMI, BMR (Mifflin-St Jeor), TDEE and daily calorie, protein, carb, fat and water targets. You can override the targets later. |
+| **Nutrition** | Search 58 common foods or add a custom one, log by meal and servings, edit or delete entries, see daily totals against targets and a 14-day chart. |
+| **Workouts** | Log sessions with exercises, sets, reps and weight from a 45-exercise library. History, personal records, weekly stats and a training streak. |
+| **Plans** | Build a weekly plan, start from one of three templates, or generate one with AI. The active plan shows as "today's workout" and can be marked done in one click. |
+| **Hydration** | Quick-add water, daily goal, 7-day history. |
+| **Progress** | Weight and body measurements over a week, month, quarter or all time. |
+| **Dashboard** | Today's numbers, today's workout, recent activity and four charts. |
+| **AI Coach** | Chat that uses your profile and last 7 days of logs, plus an AI plan generator that returns an editable draft. |
+
+<table>
+<tr>
+<td><img src="docs/screenshots/nutrition.png" alt="Nutrition page"></td>
+<td><img src="docs/screenshots/coach-chat.png" alt="AI coach chat"></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/workouts.png" alt="Workouts page"></td>
+<td><img src="docs/screenshots/landing.png" alt="Landing page"></td>
+</tr>
+</table>
 
 ## Tech stack
-- **Frontend:** React, Vite, Tailwind CSS, React Router, Axios, Recharts, Lucide icons
-- **Backend:** Java 21, Spring Boot 3.5, Spring Security + JWT, Spring Data JPA, Flyway, Spring AI
+
+- **Frontend:** React 19, Vite, Tailwind CSS v4, React Router, Axios, Recharts, Lucide icons
+- **Backend:** Java 21, Spring Boot 3.5, Spring Security with JWT (jjwt), Spring Data JPA, Flyway, Spring AI 1.1 (Google Gemini), springdoc OpenAPI
 - **Database:** PostgreSQL 16
+- **Tests:** JUnit 5, Mockito, MockMvc against a real PostgreSQL (72 tests)
+- **Deployment:** Docker, Render (backend), Neon (database), Vercel (frontend), GitHub Actions CI
+
+## How it fits together
+
+```
+Browser (React on Vercel)
+   │  HTTPS + JSON, "Authorization: Bearer <JWT>", "X-Timezone"
+   ▼
+Spring Boot API (Docker on Render)
+   ├─ JwtAuthFilter ─ checks the token and sets the current user
+   ├─ Controllers ── take and return DTOs only, no business logic
+   ├─ Services ───── all rules and calculations; every lookup is "by id AND user"
+   ├─ Repositories ─ Spring Data JPA
+   └─ AiGateway ──── the only class that calls Gemini (via Spring AI)
+   ▼
+PostgreSQL (Neon) ── schema owned by Flyway migrations
+```
+
+Backend code is grouped by feature under `com.liftr`:
+`auth`, `user`, `fitness`, `nutrition`, `workout`, `plan`, `hydration`, `progress`,
+`dashboard`, `ai`, with shared security, config and error handling in `common`.
 
 ## Run it locally
 
@@ -28,7 +80,16 @@ npm install
 npm run dev
 ```
 
-Health check: http://localhost:8080/actuator/health · API docs: http://localhost:8080/swagger-ui.html
+Health check: http://localhost:8080/actuator/health · API docs (Swagger): http://localhost:8080/swagger-ui.html
+
+### Run the tests
+
+```bash
+cd backend && ./mvnw test          # needs the database from step 1
+cd frontend && npm run lint && npm run build
+```
+
+GitHub Actions runs both on every push (`.github/workflows/ci.yml`).
 
 ## Turn on the AI coach (optional)
 
@@ -46,3 +107,58 @@ GEMINI_API_KEY=your-key-here ./mvnw spring-boot:run
 
 Optional settings: `AI_MODEL` (default `gemini-3.8-flash`; a Flash-Lite model allows more
 free requests per day) and `AI_REQUESTS_PER_HOUR` (per-user limit, default 20).
+
+How the AI is kept safe and honest:
+- The API key stays on the server. The browser only talks to the LIFTR API.
+- Questions about steroids, other drugs or emergencies get a fixed safe answer and never reach the model.
+- The system prompt limits it to general wellness advice and tells it to send medical questions to a professional.
+- The AI can't write anything. Generated plans are drafts; they are only saved when you press Save.
+- Every generated plan is checked: only real exercise ids, and sets, reps and rest are kept in safe ranges.
+- If Gemini is down or out of quota, you get a summary of your logs or a template instead of an error.
+
+## API overview
+
+All endpoints except `/api/auth/*` and the health check need a JWT. Full request and
+response shapes are in Swagger when running locally.
+
+| Area | Endpoints |
+|------|-----------|
+| Auth | `POST /api/auth/register`, `POST /api/auth/login` |
+| User | `GET /api/users/me`, `GET`/`PUT /api/users/profile`, `PUT /api/users/change-password` |
+| Fitness | `GET /api/fitness/calculations`, `GET`/`PUT /api/fitness/targets` |
+| Nutrition | `GET /api/foods?query=`, `POST`/`PUT`/`DELETE /api/nutrition/entries`, `GET /api/nutrition/daily`, `GET /api/nutrition/history` |
+| Workouts | `GET /api/exercises`, `GET`/`POST`/`PUT`/`DELETE /api/workouts`, `GET /api/workouts/personal-records`, `GET /api/workouts/stats`, `GET /api/workouts/exercises/{id}/history` |
+| Plans | `GET /api/workout-plans/templates`, `GET`/`POST`/`PUT`/`DELETE /api/workout-plans`, `POST /api/workout-plans/{id}/complete` |
+| Hydration | `POST`/`DELETE /api/hydration/entries`, `GET /api/hydration/daily`, `GET /api/hydration/history`, `PUT /api/hydration/goal` |
+| Progress | `POST`/`PUT`/`DELETE /api/progress`, `GET /api/progress/history?range=` |
+| Dashboard | `GET /api/dashboard/summary` |
+| AI | `GET /api/ai/status`, `POST /api/ai/chat`, `POST /api/ai/workout-plan` |
+
+Errors always come back in one shape:
+`{"status": 400, "error": "...", "message": "...", "fields": {...}, "timestamp": "..."}`.
+
+## Security
+
+- Passwords are hashed with BCrypt; tokens are signed JWTs with a secret from the environment.
+- The current user always comes from the token, never from the request. Records are loaded
+  with "find by id and user", so another user's data returns 404.
+- All input is validated on the server, whatever the browser checks.
+- Login attempts and AI requests are rate-limited per user.
+- In production (`prod` profile) every secret must be set or the app won't start, and Swagger is off.
+- Secrets live only in environment variables; `.env` files are git-ignored.
+
+## Deployment
+
+Step-by-step guide for Neon, Render and Vercel: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+## Known limits
+
+- Food values are typical estimates; brands and recipes vary.
+- Chat history isn't saved on the server; it lasts while the Coach page is open.
+- Rate limits are kept in memory, so they reset when the server restarts (fine for one instance).
+- The free Render plan sleeps when idle, so the first request after a break is slow.
+
+## Ideas for later
+
+Browser extension for quick logging, installable PWA, saved chat history, reminders,
+barcode scanning, and comparing any two date ranges.

@@ -131,7 +131,7 @@ export default function Nutrition() {
               <XAxis dataKey="date" tick={chart.tick} tickLine={false} axisLine={false} minTickGap={12} />
               <YAxis tick={chart.tick} tickLine={false} axisLine={false} width={56} />
               <Tooltip {...chart.tooltip} formatter={(v) => [kcal(v), 'Calories']} />
-              {t && <ReferenceLine y={Number(t.calories)} stroke={chart.axis} strokeDasharray="4 4" />}
+              {t && <ReferenceLine y={Number(t.calories)} stroke={chart.axis} strokeDasharray="4 4" ifOverflow="extendDomain" />}
               <Bar dataKey="calories" fill={chart.lime} radius={[6, 6, 0, 0]} maxBarSize={28} />
             </BarChart>
           </ResponsiveContainer>

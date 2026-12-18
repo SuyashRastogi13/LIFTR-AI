@@ -187,7 +187,7 @@ export default function Dashboard() {
                 <XAxis dataKey="date" tick={chart.tick} tickLine={false} axisLine={false} />
                 <YAxis tick={chart.tick} tickLine={false} axisLine={false} width={56} />
                 <Tooltip {...chart.tooltip} formatter={(v) => [kcal(v), 'Calories']} />
-                {t && <ReferenceLine y={Number(t.calories)} stroke={chart.axis} strokeDasharray="4 4" />}
+                {t && <ReferenceLine y={Number(t.calories)} stroke={chart.axis} strokeDasharray="4 4" ifOverflow="extendDomain" />}
                 <Bar dataKey="calories" fill={chart.lime} radius={[6, 6, 0, 0]} maxBarSize={36} />
               </BarChart>
             </ResponsiveContainer>
@@ -215,9 +215,9 @@ export default function Dashboard() {
               <BarChart data={waterData} margin={{ left: -16, right: 8 }}>
                 <CartesianGrid stroke={chart.grid} vertical={false} />
                 <XAxis dataKey="date" tick={chart.tick} tickLine={false} axisLine={false} />
-                <YAxis tick={chart.tick} tickLine={false} axisLine={false} unit=" L" width={52} />
+                <YAxis tick={chart.tick} tickLine={false} axisLine={false} tickFormatter={(v) => `${num(v, 1)} L`} width={56} />
                 <Tooltip {...chart.tooltip} formatter={(v) => [`${num(v, 2)} L`, 'Water']} />
-                <ReferenceLine y={hydration.goalMl / 1000} stroke={chart.axis} strokeDasharray="4 4" />
+                <ReferenceLine y={hydration.goalMl / 1000} stroke={chart.axis} strokeDasharray="4 4" ifOverflow="extendDomain" />
                 <Bar dataKey="litres" fill={chart.sky} radius={[6, 6, 0, 0]} maxBarSize={36} />
               </BarChart>
             </ResponsiveContainer>
