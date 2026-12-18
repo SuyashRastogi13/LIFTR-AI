@@ -67,6 +67,9 @@ app:
   ai:
     # Each user may send this many AI requests per hour (free-tier keys have small daily quotas).
     requests-per-hour: ${AI_REQUESTS_PER_HOUR:20}
+    # Stop waiting for the AI after this long and answer from the user's data instead
+    # (the browser gives up at 60 s).
+    timeout: ${AI_TIMEOUT:40s}
     max-message-chars: 1000
     # How many earlier chat turns the browser may send back for context.
     max-history-turns: 8
