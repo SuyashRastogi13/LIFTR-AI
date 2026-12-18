@@ -1,0 +1,27 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/space-grotesk";
+
+/* Design tokens. Tailwind v4 turns each --color-* into utilities like bg-ink-900 or text-lime-400. */
+@theme {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", "Inter Variable", sans-serif;
+
+  --color-ink-950: #0a0b0d;
+  --color-ink-900: #0e0f11;
+  --color-ink-800: #16181b;
+  --color-ink-700: #1f2226;
+  --color-ink-600: #2b2f34;
+  --color-ink-400: #6b7280;
+  --color-ink-300: #9ca3af;
+  --color-ink-100: #e5e7eb;
+
+  --color-lime-300: #dbfb7a;
+  --color-lime-400: #c6f432;
+  --color-lime-500: #a8d61a;
+}
+
+html { color-scheme: dark; }
+body {
+  @apply bg-ink-950 text-ink-100 font-sans antialiased;
+}
