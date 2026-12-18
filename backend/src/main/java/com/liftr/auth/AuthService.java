@@ -1,5 +1,8 @@
 package com.liftr.auth;
 
+import com.liftr.common.config.AppProperties;
+import com.liftr.user.Role;
+
 import com.liftr.auth.dto.AuthResponse;
 import com.liftr.auth.dto.LoginRequest;
 import com.liftr.auth.dto.RegisterRequest;
@@ -29,6 +32,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final LoginAttemptLimiter loginLimiter;
+    private final AppProperties appProperties;
 
     @Transactional
     public AuthResponse register(RegisterRequest request) {
@@ -37,11 +41,12 @@ public class AuthService {
             throw new ConflictException("An account with this email already exists");
         }
         User user = new User(email, passwordEncoder.encode(request.password()), request.fullName().trim());
+        promoteIfListedAdmin(user);
         userRepository.save(user);
         return toResponse(user);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public AuthResponse login(LoginRequest request) {
         String email = normalize(request.email());
         loginLimiter.checkAllowed(email);
@@ -54,12 +59,22 @@ public class AuthService {
             throw new BadCredentialsException("Invalid email or password");
         }
         loginLimiter.recordSuccess(email);
+        promoteIfListedAdmin(user);
         return toResponse(user);
     }
 
     private AuthResponse toResponse(User user) {
-        String token = jwtService.createToken(user.getId(), user.getEmail());
+        String token = jwtService.createToken(user.getId(), user.getEmail(), user.getRole().name());
         return new AuthResponse(token, jwtService.lifetimeSeconds(), userService.toResponse(user));
+    }
+
+    /** The first admin comes from ADMIN_EMAILS; after that, admins can promote others in the app. */
+    private void promoteIfListedAdmin(User user) {
+        boolean listed = appProperties.adminEmails().stream()
+                .anyMatch(e -> e != null && e.trim().equalsIgnoreCase(user.getEmail()));
+        if (listed && user.getRole() != Role.ADMIN) {
+            user.setRole(Role.ADMIN);
+        }
     }
 
     private static String normalize(String email) {

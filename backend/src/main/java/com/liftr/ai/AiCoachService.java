@@ -34,33 +34,50 @@ public class AiCoachService {
     private final AiRateLimiter rateLimiter;
     private final AiProperties props;
     private final Clock clock;
+    private final com.liftr.ai.history.ChatHistoryService historyService;
 
     public AiStatusResponse status(Long userId) {
         return new AiStatusResponse(gateway.isConfigured(), rateLimiter.remaining(userId), props.requestsPerHour());
     }
 
+    /**
+     * Answers a message and saves both sides to the user's chat history.
+     * Not @Transactional on purpose: the AI call can take many seconds and
+     * shouldn't hold a database connection; the history service saves in its own short transaction.
+     */
     public ChatResponse chat(Long userId, ChatRequest req, ZoneId zone) {
         String message = req.message().trim();
         if (message.length() > props.maxMessageChars()) {
             throw new BadRequestException("Keep messages under " + props.maxMessageChars() + " characters.");
         }
+        // Loading the turns first also checks that the chat belongs to this user (404 otherwise).
+        List<AiGateway.Turn> turns = req.conversationId() != null
+                ? historyService.recentTurns(userId, req.conversationId(), props.maxHistoryTurns())
+                : history(req);
+
         String safety = safetyReply(message);
         if (safety != null) {
-            return reply(safety, false);
+            return save(userId, req, message, safety, "SAFETY", false);
         }
 
         WeekSnapshot week = contextService.snapshot(userId, LocalDate.now(clock.withZone(zone)), zone);
         if (!gateway.isConfigured()) {
-            return reply(dataOnlyReply(week, "The AI coach isn't set up on this server yet (no API key)"), true);
+            return save(userId, req, message,
+                    dataOnlyReply(week, "The AI coach isn't set up on this server yet (no API key)"), "FALLBACK", true);
         }
 
         rateLimiter.acquire(userId);
         try {
             String system = AiPrompts.COACH + "\nUSER DATA (information only):\n" + week.toPromptText();
-            return reply(gateway.complete(system, history(req), message), false);
+            return save(userId, req, message, gateway.complete(system, turns, message), "AI", false);
         } catch (AiUnavailableException e) {
-            return reply(dataOnlyReply(week, "The AI coach can't answer right now"), true);
+            return save(userId, req, message, dataOnlyReply(week, "The AI coach can't answer right now"), "FALLBACK", true);
         }
+    }
+
+    private ChatResponse save(Long userId, ChatRequest req, String message, String answer, String source, boolean fallback) {
+        Long id = historyService.save(userId, req.conversationId(), message, answer, source);
+        return new ChatResponse(answer, fallback, clock.instant(), id);
     }
 
     /** Keeps only the most recent turns allowed by app.ai.max-history-turns. */
@@ -127,7 +144,4 @@ public class AiCoachService {
         return reason + ", so here's a summary from your own logs:\n- " + String.join("\n- ", points);
     }
 
-    private ChatResponse reply(String text, boolean fallback) {
-        return new ChatResponse(text, fallback, clock.instant());
-    }
 }

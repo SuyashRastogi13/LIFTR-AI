@@ -16,4 +16,8 @@ public interface FoodRepository extends JpaRepository<Food, Long> {
             ORDER BY CASE WHEN LOWER(f.name) LIKE LOWER(CONCAT(:q, '%')) THEN 0 ELSE 1 END, f.name
             """)
     List<Food> search(@Param("q") String query, Pageable pageable);
+
+    boolean existsByNameIgnoreCase(String name);
+
+    boolean existsByNameIgnoreCaseAndIdNot(String name, Long id);
 }

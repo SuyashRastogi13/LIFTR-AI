@@ -41,6 +41,18 @@ public class HydrationController {
         return java.util.Map.of("goalMl", hydrationService.setGoal(user.id(), request));
     }
 
+    /** A goal worked out from body weight and creatine use. Shown as a suggestion; nothing is saved. */
+    @GetMapping("/goal-suggestion")
+    public GoalSuggestionResponse goalSuggestion(@AuthenticationPrincipal AuthUser user) {
+        return hydrationService.suggestGoal(user.id());
+    }
+
+    @PutMapping("/creatine")
+    public GoalSuggestionResponse setCreatine(@AuthenticationPrincipal AuthUser user,
+                                              @Valid @RequestBody CreatineRequest request) {
+        return hydrationService.setCreatine(user.id(), request);
+    }
+
     @GetMapping("/daily")
     public DailyHydrationResponse daily(@AuthenticationPrincipal AuthUser user, @ClientZone ZoneId zone,
                                         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {

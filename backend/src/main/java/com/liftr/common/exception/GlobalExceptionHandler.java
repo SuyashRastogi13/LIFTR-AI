@@ -74,6 +74,11 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.CONFLICT, ex.getMessage());
     }
 
+    @ExceptionHandler(org.springframework.security.access.AccessDeniedException.class)
+    ResponseEntity<ApiError> handleForbidden(Exception ex) {
+        return error(HttpStatus.FORBIDDEN, "You don't have access to this.");
+    }
+
     @ExceptionHandler(TooManyRequestsException.class)
     ResponseEntity<ApiError> handleTooMany(TooManyRequestsException ex) {
         return error(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage());

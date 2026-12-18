@@ -19,4 +19,6 @@ public interface ProgressEntryRepository extends JpaRepository<ProgressEntry, Lo
     List<ProgressEntry> findByUserIdOrderByEntryDateAsc(Long userId);
 
     Optional<ProgressEntry> findFirstByUserIdOrderByEntryDateDesc(Long userId);
+
+    List<ProgressEntry> findByUserIdAndEntryDateBetweenOrderByEntryDateAsc(Long userId, LocalDate from, LocalDate to);
 }

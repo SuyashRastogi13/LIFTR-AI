@@ -6,10 +6,11 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 
-/** A catalogue food (seeded by Flyway). Read-only from the app's point of view. */
+/** A catalogue food (seeded by Flyway). Only admins can add or change foods. */
 @Entity
 @Table(name = "foods")
 @Getter
+@lombok.Setter
 @NoArgsConstructor
 public class Food {
 

@@ -35,6 +35,7 @@ class AuthServiceTest {
     @Mock PasswordEncoder passwordEncoder;
     @Mock JwtService jwtService;
     @Mock LoginAttemptLimiter loginLimiter;
+    @Mock com.liftr.common.config.AppProperties appProperties;
     @InjectMocks AuthService authService;
 
     @Test
@@ -67,7 +68,7 @@ class AuthServiceTest {
 
         assertThatThrownBy(() -> authService.login(new LoginRequest("sam@example.com", "wrong")))
                 .isInstanceOf(BadCredentialsException.class);
-        verify(jwtService, never()).createToken(any(), any());
+        verify(jwtService, never()).createToken(any(), any(), any());
     }
 
     @Test

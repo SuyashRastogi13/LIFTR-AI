@@ -13,7 +13,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class JwtServiceTest {
 
     private static final AppProperties PROPS = new AppProperties(
-            new AppProperties.Jwt("test-secret-that-is-at-least-32-characters-long", 60), null);
+            new AppProperties.Jwt("test-secret-that-is-at-least-32-characters-long", 60), null, null);
     private static final Instant NOW = Instant.parse("2026-12-18T10:00:00Z");
 
     private JwtService serviceAt(Instant instant) {
@@ -44,7 +44,7 @@ class JwtServiceTest {
     @Test
     void tokenSignedWithAnotherSecretIsRejected() {
         JwtService other = new JwtService(new AppProperties(
-                new AppProperties.Jwt("a-completely-different-secret-of-32-chars!!", 60), null),
+                new AppProperties.Jwt("a-completely-different-secret-of-32-chars!!", 60), null, null),
                 Clock.fixed(NOW, ZoneOffset.UTC));
         assertThat(serviceAt(NOW).parse(other.createToken(1L, "x@y.com"))).isEmpty();
     }

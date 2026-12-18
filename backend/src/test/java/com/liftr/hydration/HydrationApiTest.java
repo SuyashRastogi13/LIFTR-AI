@@ -73,4 +73,20 @@ class HydrationApiTest extends IntegrationTest {
                 .andExpect(jsonPath("$[1].totalMl").value(500))
                 .andExpect(jsonPath("$[0].totalMl").value(0));
     }
+
+    @Test
+    void suggestsAGoalFromBodyWeightAndCreatine() throws Exception {
+        String token = registerUserWithProfile(); // 80 kg
+        mvc.perform(auth(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/hydration/goal-suggestion"), token))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.suggestedMl").value(2800))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.takesCreatine").value(false));
+        mvc.perform(withJson(auth(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put("/api/hydration/creatine"), token),
+                        java.util.Map.of("takesCreatine", true)))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.creatineExtraMl").value(750))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.suggestedMl").value(3550))
+                // The goal itself only changes when the user saves it.
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.currentGoalMl").value(2500));
+    }
 }

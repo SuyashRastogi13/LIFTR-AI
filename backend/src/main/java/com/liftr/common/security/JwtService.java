@@ -35,10 +35,15 @@ public class JwtService {
     }
 
     public String createToken(Long userId, String email) {
+        return createToken(userId, email, "USER");
+    }
+
+    public String createToken(Long userId, String email, String role) {
         Instant now = clock.instant();
         return Jwts.builder()
                 .subject(String.valueOf(userId))
                 .claim("email", email)
+                .claim("role", role)
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(now.plus(lifetime)))
                 .signWith(key)
@@ -58,7 +63,9 @@ public class JwtService {
                     .build()
                     .parseSignedClaims(token)
                     .getPayload();
-            return Optional.of(new AuthUser(Long.valueOf(claims.getSubject()), claims.get("email", String.class)));
+            String role = claims.get("role", String.class);
+            return Optional.of(new AuthUser(Long.valueOf(claims.getSubject()), claims.get("email", String.class),
+                    "ADMIN".equals(role) ? "ADMIN" : "USER"));
         } catch (JwtException | IllegalArgumentException e) {
             return Optional.empty();
         }

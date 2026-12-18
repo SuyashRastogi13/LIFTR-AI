@@ -22,6 +22,8 @@ public class AiController {
 
     private final AiCoachService coachService;
     private final AiPlanService planService;
+    private final com.liftr.ai.meal.MealIdeaService mealIdeaService;
+    private final com.liftr.ai.history.ChatHistoryService historyService;
 
     @GetMapping("/status")
     public AiStatusResponse status(@AuthenticationPrincipal AuthUser user) {
@@ -32,6 +34,32 @@ public class AiController {
     public ChatResponse chat(@AuthenticationPrincipal AuthUser user, @ClientZone ZoneId zone,
                              @Valid @RequestBody ChatRequest req) {
         return coachService.chat(user.id(), req, zone);
+    }
+
+    @GetMapping("/conversations")
+    public java.util.List<com.liftr.ai.history.ConversationDtos.ConversationSummary> conversations(
+            @AuthenticationPrincipal AuthUser user) {
+        return historyService.list(user.id());
+    }
+
+    @GetMapping("/conversations/{id}")
+    public com.liftr.ai.history.ConversationDtos.ConversationResponse conversation(
+            @AuthenticationPrincipal AuthUser user, @PathVariable Long id) {
+        return historyService.get(user.id(), id);
+    }
+
+    @DeleteMapping("/conversations/{id}")
+    @ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT)
+    public void deleteConversation(@AuthenticationPrincipal AuthUser user, @PathVariable Long id) {
+        historyService.delete(user.id(), id);
+    }
+
+    /** Three meal ideas for what's left of today. Nothing is logged; the user picks one to log. */
+    @PostMapping("/meal-ideas")
+    public com.liftr.ai.meal.MealIdeaDtos.MealIdeasResponse mealIdeas(
+            @AuthenticationPrincipal AuthUser user, @ClientZone ZoneId zone,
+            @Valid @RequestBody com.liftr.ai.meal.MealIdeaDtos.MealIdeasRequest req) {
+        return mealIdeaService.suggest(user.id(), req, zone);
     }
 
     /** Returns a draft plan. It is not saved; the user saves it through POST /api/workout-plans. */

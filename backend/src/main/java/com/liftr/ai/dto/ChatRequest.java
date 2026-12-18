@@ -8,13 +8,19 @@ import jakarta.validation.constraints.Size;
 import java.util.List;
 
 /**
- * A chat message. Chats aren't saved on the server (agreed v1 scope), so the
- * browser sends the last few turns back for context. Sizes are capped here;
+ * A chat message. Pass conversationId to continue a saved chat (its earlier
+ * messages are loaded on the server); leave it empty to start a new one.
+ * history is only used when there is no conversationId. Sizes are capped here;
  * the exact limits from app.ai are checked again in the service.
  */
 public record ChatRequest(
         @NotBlank @Size(max = 4000) String message,
-        @Size(max = 20) List<@Valid Turn> history) {
+        @Size(max = 20) List<@Valid Turn> history,
+        Long conversationId) {
+
+    public ChatRequest(String message, List<Turn> history) {
+        this(message, history, null);
+    }
 
     public enum Role { USER, ASSISTANT }
 

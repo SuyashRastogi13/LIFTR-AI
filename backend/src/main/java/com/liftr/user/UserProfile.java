@@ -81,6 +81,10 @@ public class UserProfile {
     @Column(name = "water_goal_ml", nullable = false)
     private Integer waterGoalMl = 2500;
 
+    /** Only used to suggest a water goal; it never changes the goal by itself. */
+    @Column(name = "takes_creatine", nullable = false)
+    private boolean takesCreatine;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;

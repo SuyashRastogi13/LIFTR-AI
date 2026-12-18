@@ -12,6 +12,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import org.springframework.format.annotation.DateTimeFormat;
+
 import java.time.LocalDate;
 import java.time.ZoneId;
 
@@ -22,6 +24,18 @@ import java.time.ZoneId;
 public class ProgressController {
 
     private final ProgressService progressService;
+    private final com.liftr.progress.compare.CompareService compareService;
+
+    /** Two periods side by side, e.g. ?aFrom=2026-11-01&aTo=2026-11-30&bFrom=2026-12-01&bTo=2026-12-18 */
+    @GetMapping("/compare")
+    public com.liftr.progress.compare.CompareDtos.CompareResponse compare(
+            @AuthenticationPrincipal AuthUser user, @ClientZone ZoneId zone,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate aFrom,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate aTo,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate bFrom,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate bTo) {
+        return compareService.compare(user.id(), aFrom, aTo, bFrom, bTo, zone);
+    }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)

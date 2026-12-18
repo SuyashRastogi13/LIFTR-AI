@@ -19,7 +19,10 @@ public class CorsConfig {
     @Bean
     CorsConfigurationSource corsConfigurationSource(AppProperties props) {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(props.cors().allowedOrigins());
+        // Patterns allow exact origins ("http://localhost:5173") and wildcards such as
+        // "chrome-extension://*" for the LIFTR browser extension. Auth uses a bearer
+        // token, not cookies, so another site can't ride on a user's login.
+        config.setAllowedOriginPatterns(props.cors().allowedOrigins());
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-Timezone"));
         config.setMaxAge(3600L);

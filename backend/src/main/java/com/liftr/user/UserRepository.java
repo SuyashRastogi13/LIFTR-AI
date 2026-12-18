@@ -10,4 +10,10 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByEmailIgnoreCase(String email);
 
     boolean existsByEmailIgnoreCase(String email);
+
+    long countByRole(com.liftr.user.Role role);
+
+    long countByCreatedAtAfter(java.time.Instant since);
+
+    java.util.List<User> findTop200ByOrderByCreatedAtDesc();
 }

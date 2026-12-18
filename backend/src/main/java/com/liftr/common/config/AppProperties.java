@@ -14,7 +14,13 @@ import java.util.List;
  */
 @Validated
 @ConfigurationProperties(prefix = "app")
-public record AppProperties(Jwt jwt, Cors cors) {
+public record AppProperties(Jwt jwt, Cors cors, List<String> adminEmails) {
+
+    /** Emails that become ADMIN when they register or log in (from ADMIN_EMAILS). */
+    public List<String> adminEmails() {
+        return adminEmails == null ? List.of() : adminEmails;
+    }
+
 
     public record Jwt(
             @NotBlank @Size(min = 32, message = "JWT secret must be at least 32 characters") String secret,
