@@ -40,7 +40,10 @@ public class SecurityConfig {
                 .requestMatchers("/actuator/health", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                 .requestMatchers("/error").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
-                .anyRequest().authenticated())
+                .requestMatchers("/api/**").authenticated()
+                // Everything else is the React app's files (index.html, JS, CSS,
+                // icons), which are public; the data behind them is under /api.
+                .anyRequest().permitAll())
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }

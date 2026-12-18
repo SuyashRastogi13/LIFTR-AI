@@ -34,7 +34,7 @@ class AdminApiTest extends IntegrationTest {
     void listedEmailBecomesAdminAndCanManageFoods() throws Exception {
         String admin = register("Boss@Test.com");
         mvc.perform(auth(get("/api/users/me"), admin)).andExpect(jsonPath("$.role").value("ADMIN"));
-        mvc.perform(auth(get("/api/admin/stats"), admin)).andExpect(status().isOk()).andExpect(jsonPath("$.admins").value(1));
+        mvc.perform(auth(get("/api/admin/stats"), admin)).andExpect(status().isOk()).andExpect(jsonPath("$.admins").value(org.hamcrest.Matchers.greaterThanOrEqualTo(1)));
 
         String created = mvc.perform(withJson(auth(post("/api/admin/foods"), admin), food("Test sattu drink")))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();

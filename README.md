@@ -51,12 +51,12 @@ backend and PostgreSQL.
 - **Backend:** Java 21, Spring Boot 3.5, Spring Security with JWT (jjwt), Spring Data JPA, Flyway, Spring AI 1.1 (Google Gemini), springdoc OpenAPI
 - **Database:** PostgreSQL 16
 - **Tests:** JUnit 5, Mockito, MockMvc against a real PostgreSQL (72 tests)
-- **Deployment:** Docker, Render (backend), Neon (database), Vercel (frontend), GitHub Actions CI
+- **Deployment:** Docker, Render (one web service for site + API, plus PostgreSQL), GitHub Actions CI
 
 ## How it fits together
 
 ```
-Browser (React on Vercel)
+Browser (React, served by the same Render service)
    │  HTTPS + JSON, "Authorization: Bearer <JWT>", "X-Timezone"
    ▼
 Spring Boot API (Docker on Render)
@@ -66,7 +66,7 @@ Spring Boot API (Docker on Render)
    ├─ Repositories ─ Spring Data JPA
    └─ AiGateway ──── the only class that calls Gemini (via Spring AI)
    ▼
-PostgreSQL (Neon) ── schema owned by Flyway migrations
+PostgreSQL (Render) ── schema owned by Flyway migrations
 ```
 
 Backend code is grouped by feature under `com.liftr`:
@@ -161,7 +161,7 @@ Errors always come back in one shape:
 
 ## Deployment
 
-Step-by-step guide for Neon, Render and Vercel: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+Step-by-step guide for Render (free plan): [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Known limits
 

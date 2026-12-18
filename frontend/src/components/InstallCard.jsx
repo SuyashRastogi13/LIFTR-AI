@@ -29,13 +29,15 @@ export function InstallCard() {
 
 /** How to add the LIFTR browser extension (Chrome, Edge, Brave). */
 export function ExtensionCard() {
+  // The API lives at VITE_API_BASE_URL, or on this same site when that is empty (production).
+  const apiAddress = (import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080') || window.location.origin
   return (
     <Card accent="weight">
       <CardTitle icon={Puzzle} tone="weight" title="Browser extension" subtitle="Log water or a quick meal and see today’s totals from your toolbar" />
       <ol className="list-decimal space-y-1.5 pl-5 text-sm text-ink-300">
         <li>Open <code className="rounded bg-ink-800 px-1.5 py-0.5 text-xs">chrome://extensions</code> and turn on <strong>Developer mode</strong>.</li>
         <li>Click <strong>Load unpacked</strong> and pick the <code className="rounded bg-ink-800 px-1.5 py-0.5 text-xs">extension</code> folder in the LIFTR project.</li>
-        <li>Pin LIFTR, open it, and sign in with this account. In its settings, set the server address if it isn’t <code className="rounded bg-ink-800 px-1.5 py-0.5 text-xs">http://localhost:8080</code>.</li>
+        <li>Pin LIFTR, open it, and sign in with this account. In its settings, set the API address to <code className="rounded bg-ink-800 px-1.5 py-0.5 text-xs">{apiAddress}</code>.</li>
       </ol>
       <p className="mt-3 text-xs text-ink-400">It isn’t on the Chrome Web Store; it’s loaded from your copy of the project.</p>
     </Card>
