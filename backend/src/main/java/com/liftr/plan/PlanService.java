@@ -52,7 +52,7 @@ public class PlanService {
     /** The active plan, if any. Used by the dashboard's "today's workout". */
     @Transactional(readOnly = true)
     public Optional<PlanResponse> active(Long userId) {
-        return planRepository.findFirstByUserIdAndActiveTrue(userId).map(PlanResponse::from);
+        return planRepository.findByUserIdAndActiveTrue(userId).stream().findFirst().map(PlanResponse::from);
     }
 
     @Transactional

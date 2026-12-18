@@ -36,11 +36,11 @@ export default function Login() {
         <ErrorMessage message={error} />
         <Field label="Email">
           <Input type="email" autoComplete="email" required value={form.email}
-            onChange={(e) => setForm({ ...form, email: e.target.value })} />
+            onChange={(e) => { const v = e.target.value; setForm((f) => ({ ...f, email: v })) }} />
         </Field>
         <Field label="Password">
           <Input type="password" autoComplete="current-password" required value={form.password}
-            onChange={(e) => setForm({ ...form, password: e.target.value })} />
+            onChange={(e) => { const v = e.target.value; setForm((f) => ({ ...f, password: v })) }} />
         </Field>
         <Button type="submit" size="lg" className="w-full" loading={submitting}>Log in</Button>
       </form>

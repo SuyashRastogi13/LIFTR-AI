@@ -97,7 +97,7 @@ public class DashboardService {
         water.entries().forEach(e -> items.add(new DashboardResponse.Activity("WATER",
                 e.amountMl() + " ml water", e.consumedAt())));
         for (WorkoutSummary w : workoutService.list(userId, 0, 3).items()) {
-            items.add(new DashboardResponse.Activity("WORKOUT", w.name() + " · " + w.exerciseCount() + " exercises",
+            items.add(new DashboardResponse.Activity("WORKOUT", w.name() + " · " + w.exerciseCount() + (w.exerciseCount() == 1 ? " exercise" : " exercises"),
                     w.workoutDate().atTime(12, 0).atZone(zone).toInstant()));
         }
         return items.stream()

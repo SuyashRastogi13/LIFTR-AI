@@ -44,11 +44,11 @@ function ProgressForm({ entry, onSaved }) {
   return (
     <form onSubmit={submit} className="space-y-4" noValidate>
       <ErrorMessage message={error} />
-      <Field label="Date" error={errors.entryDate}><Input type="date" max={isoDate()} value={form.entryDate} onChange={(e) => setForm({ ...form, entryDate: e.target.value })} /></Field>
+      <Field label="Date" error={errors.entryDate}><Input type="date" max={isoDate()} value={form.entryDate} onChange={(e) => { const v = e.target.value; setForm((f) => ({ ...f, entryDate: v })) }} /></Field>
       <div className="grid grid-cols-2 gap-3">
         {FIELDS.map(([k, label, required]) => (
           <Field key={k} label={required ? label : `${label}`} error={errors[k]} hint={required ? undefined : 'Optional'}>
-            <Input type="number" inputMode="decimal" step="0.1" value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })} />
+            <Input type="number" inputMode="decimal" step="0.1" value={form[k]} onChange={(e) => { const v = e.target.value; setForm((f) => ({ ...f, [k]: v })) }} />
           </Field>
         ))}
       </div>

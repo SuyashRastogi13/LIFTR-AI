@@ -15,7 +15,7 @@ export default function Register() {
 
   if (user) return <Navigate to="/dashboard" replace />
 
-  const set = (key) => (e) => setForm({ ...form, [key]: e.target.value })
+  const set = (key) => (e) => { const v = e.target.value; setForm((f) => ({ ...f, [key]: v })) }
 
   const onSubmit = async (e) => {
     e.preventDefault()

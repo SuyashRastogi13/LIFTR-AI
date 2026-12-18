@@ -53,7 +53,12 @@ export default function FoodEntryForm({ date, entry, onSaved }) {
     return () => clearTimeout(id)
   }, [query, mode])
 
-  const set = (key) => (e) => setForm({ ...form, [key]: e.target.value })
+  // Functional update: always builds on the latest state, even when several
+  // inputs change before React re-renders (fast typing, autofill).
+  const set = (key) => (e) => {
+    const { value } = e.target
+    setForm((f) => ({ ...f, [key]: value }))
+  }
 
   const submit = async (e) => {
     e.preventDefault()
@@ -62,6 +67,20 @@ export default function FoodEntryForm({ date, entry, onSaved }) {
     if (mode === 'search' && !food) {
       setError('Choose a food from the list first.')
       return
+    }
+    if (mode === 'custom') {
+      // Check here first so the user gets a clear message without a round trip.
+      // The backend validates again; the browser is never trusted.
+      const missing = {}
+      if (!form.foodName.trim()) missing.foodName = 'Enter a name'
+      for (const k of ['calories', 'proteinG', 'carbsG', 'fatG']) {
+        if (form[k] === '' || Number(form[k]) < 0) missing[k] = 'Enter 0 or more'
+      }
+      if (Object.keys(missing).length) {
+        setErrors(missing)
+        setError('Fill in the name, calories, protein, carbs and fat.')
+        return
+      }
     }
     const body = {
       mealType: form.mealType,
@@ -76,8 +95,10 @@ export default function FoodEntryForm({ date, entry, onSaved }) {
       const saved = editing ? await nutritionApi.update(entry.id, body) : await nutritionApi.create(body)
       onSaved(saved)
     } catch (err) {
-      setErrors(fieldErrors(err))
-      setError(errorMessage(err))
+      const fields = fieldErrors(err)
+      setErrors(fields)
+      // A rule that spans several fields comes back under its own key; show it on top.
+      setError(fields.catalogueOrCompleteCustom ?? errorMessage(err))
     } finally {
       setSaving(false)
     }

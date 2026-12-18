@@ -78,7 +78,7 @@ function TargetsForm({ targets, onSaved }) {
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
           {fields.map(([k, label, hint]) => (
             <Field key={k} label={label} hint={hint} error={errors[k]}>
-              <Input type="number" value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })} />
+              <Input type="number" value={form[k]} onChange={(e) => { const v = e.target.value; setForm((f) => ({ ...f, [k]: v })) }} />
             </Field>
           ))}
         </div>
@@ -115,10 +115,10 @@ function PasswordForm() {
       <form onSubmit={submit} className="mt-4 space-y-4" noValidate>
         <ErrorMessage message={Object.keys(errors).length ? '' : error} />
         <Field label="Current password" error={errors.currentPassword}>
-          <Input type="password" autoComplete="current-password" value={form.currentPassword} onChange={(e) => setForm({ ...form, currentPassword: e.target.value })} />
+          <Input type="password" autoComplete="current-password" value={form.currentPassword} onChange={(e) => { const v = e.target.value; setForm((f) => ({ ...f, currentPassword: v })) }} />
         </Field>
         <Field label="New password" hint="At least 8 characters, with a letter and a number." error={errors.newPassword}>
-          <Input type="password" autoComplete="new-password" value={form.newPassword} onChange={(e) => setForm({ ...form, newPassword: e.target.value })} />
+          <Input type="password" autoComplete="new-password" value={form.newPassword} onChange={(e) => { const v = e.target.value; setForm((f) => ({ ...f, newPassword: v })) }} />
         </Field>
         <div className="flex items-center gap-3"><Button type="submit" loading={saving}>Update password</Button><Saved show={saved} /></div>
       </form>

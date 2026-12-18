@@ -41,7 +41,7 @@ export default function ProfileForm({ initial, onSave, submitLabel = 'Save' }) {
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
 
-  const set = (key) => (e) => setForm({ ...form, [key]: e.target.value })
+  const set = (key) => (e) => { const v = e.target.value; setForm((f) => ({ ...f, [key]: v })) }
 
   const onSubmit = async (e) => {
     e.preventDefault()

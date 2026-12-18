@@ -54,9 +54,9 @@ export default function WorkoutForm({ workout, onSaved }) {
     <form onSubmit={submit} className="space-y-4" noValidate>
       <ErrorMessage message={error} />
       <div className="grid gap-3 sm:grid-cols-[2fr_1.2fr_1fr]">
-        <Field label="Workout name"><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Push day" /></Field>
-        <Field label="Date"><Input type="date" max={isoDate()} value={form.workoutDate} onChange={(e) => setForm({ ...form, workoutDate: e.target.value })} /></Field>
-        <Field label="Minutes"><Input type="number" inputMode="numeric" min="1" value={form.durationMin} onChange={(e) => setForm({ ...form, durationMin: e.target.value })} /></Field>
+        <Field label="Workout name"><Input value={form.name} onChange={(e) => { const v = e.target.value; setForm((f) => ({ ...f, name: v })) }} placeholder="Push day" /></Field>
+        <Field label="Date"><Input type="date" max={isoDate()} value={form.workoutDate} onChange={(e) => { const v = e.target.value; setForm((f) => ({ ...f, workoutDate: v })) }} /></Field>
+        <Field label="Minutes"><Input type="number" inputMode="numeric" min="1" value={form.durationMin} onChange={(e) => { const v = e.target.value; setForm((f) => ({ ...f, durationMin: v })) }} /></Field>
       </div>
 
       <div>
@@ -82,7 +82,7 @@ export default function WorkoutForm({ workout, onSaved }) {
         </Button>
       </div>
 
-      <Field label="Notes (optional)"><Textarea rows={2} maxLength={1000} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></Field>
+      <Field label="Notes (optional)"><Textarea rows={2} maxLength={1000} value={form.notes} onChange={(e) => { const v = e.target.value; setForm((f) => ({ ...f, notes: v })) }} /></Field>
       <Button type="submit" className="w-full" loading={saving}>{workout ? 'Save changes' : 'Save workout'}</Button>
     </form>
   )
