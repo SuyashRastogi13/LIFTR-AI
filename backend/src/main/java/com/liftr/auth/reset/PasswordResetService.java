@@ -70,7 +70,7 @@ public class PasswordResetService {
     public void requestReset(String rawEmail) {
         String email = rawEmail.trim().toLowerCase(Locale.ROOT);
         User user = userRepository.findByEmailIgnoreCase(email).orElse(null);
-        if (user == null) {
+        if (user == null || user.isGuest()) {
             log.info("Password reset asked for an email with no account; nothing sent");
             return; // Same reply as a real account; see the class comment.
         }

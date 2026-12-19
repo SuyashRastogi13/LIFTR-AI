@@ -32,6 +32,9 @@ public class UserService {
     @Transactional
     public void changePassword(Long userId, ChangePasswordRequest request) {
         User user = getUser(userId);
+        if (user.isGuest()) {
+            throw new com.liftr.common.exception.GuestNotAllowedException("Guest mode can't change a password. Save your account (it's free) to do this.");
+        }
         if (!passwordEncoder.matches(request.currentPassword(), user.getPasswordHash())) {
             throw new BadRequestException("Current password is incorrect");
         }
@@ -45,6 +48,9 @@ public class UserService {
     @Transactional
     public void deleteAccount(Long userId, DeleteAccountRequest request) {
         User user = getUser(userId);
+        if (user.isGuest()) {
+            throw new com.liftr.common.exception.GuestNotAllowedException("Guest mode can't use this; use Leave guest mode instead. Save your account (it's free) to do this.");
+        }
         if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
             throw new BadRequestException("Password is incorrect");
         }
@@ -54,6 +60,9 @@ public class UserService {
     @Transactional
     public UserResponse setMonthlyExport(Long userId, MonthlyExportRequest request) {
         User user = getUser(userId);
+        if (user.isGuest()) {
+            throw new com.liftr.common.exception.GuestNotAllowedException("Guest mode can't receive emails. Save your account (it's free) to do this.");
+        }
         user.setMonthlyExport(request.enabled());
         return toResponse(user);
     }

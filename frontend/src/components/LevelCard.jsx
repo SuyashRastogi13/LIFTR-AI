@@ -2,6 +2,7 @@ import { Flame, Star } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { num } from '../utils/format'
 import ShareProgressButton from './ShareProgress'
+import { useAuth } from '../context/AuthContext'
 import { IconTile } from './ui'
 
 /**
@@ -9,6 +10,7 @@ import { IconTile } from './ui'
  * `link` adds a "See badges" link (used on the dashboard).
  */
 export default function LevelCard({ data, link = false, className = '' }) {
+  const { user } = useAuth()
   const pct = data.levelSpan > 0 ? Math.min(100, Math.round((data.levelXp / data.levelSpan) * 100)) : 0
   const toNext = Math.max(0, data.levelSpan - data.levelXp)
   return (
@@ -46,7 +48,7 @@ export default function LevelCard({ data, link = false, className = '' }) {
         </div>
 
         <div className="flex items-center gap-3">
-          <ShareProgressButton />
+          {!user?.guest && <ShareProgressButton />}
           {link && <Link to="/achievements" className="text-sm font-medium text-brand-400 hover:underline">See badges</Link>}
         </div>
       </div>

@@ -8,6 +8,7 @@ const SECTIONS = [
     'Your fitness profile: age, height, weight, sex, goal, activity level, experience and diet preference.',
     'What you log: meals, water, workouts, plans, weight and body measurements, and your chats with the AI coach.',
     'Settings you choose, such as the monthly PDF email. Reminder settings stay on your own device.',
+    'Guest mode creates a temporary account with sample data and no email. It is deleted, with everything in it, 24 hours after it starts, unless you save it as a normal account.',
     'Suggestions you send from the Suggestions page, with your name and email so we can reply.',
   ]],
   ['How we use it', [

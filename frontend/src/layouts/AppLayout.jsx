@@ -2,6 +2,7 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import Sidebar from '../components/Sidebar'
 import SiteGuide from '../components/SiteGuide'
+import { GuestBanner } from '../components/Guest'
 import { LoadingSpinner } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { useWaterReminders, useWorkoutReminder } from '../hooks/reminders'
@@ -27,6 +28,7 @@ export default function AppLayout() {
       <Sidebar />
       <div className="min-w-0 flex-1">
         <Navbar />
+        <GuestBanner />
         <main className="mx-auto w-full max-w-7xl px-4 pb-24 pt-6 sm:px-6 lg:px-10 lg:pb-24 lg:pt-10">
           <Outlet />
         </main>

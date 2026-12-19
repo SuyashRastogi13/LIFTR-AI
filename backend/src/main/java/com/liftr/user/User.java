@@ -46,6 +46,14 @@ public class User {
     @Column(name = "email_updates", nullable = false)
     private boolean emailUpdates = true;
 
+    /** Set only for guest-mode accounts: when they are deleted. */
+    @Column(name = "guest_expires_at")
+    private Instant guestExpiresAt;
+
+    public boolean isGuest() {
+        return guestExpiresAt != null;
+    }
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;

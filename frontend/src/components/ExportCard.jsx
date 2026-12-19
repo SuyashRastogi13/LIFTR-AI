@@ -63,6 +63,9 @@ export default function ExportCard() {
         </Button>
       </div>
 
+      {user?.guest ? (
+        <p className="mt-5 rounded-xl border border-ink-700 bg-ink-800 px-3 py-2.5 text-sm text-ink-300">Guests don’t get emails. Save your account to turn on the monthly PDF email.</p>
+      ) : <>
       <div className="mt-5 space-y-2">
         <Switch label="Email me a PDF on the last day of every month" checked={emailsOn && Boolean(user?.monthlyExport)}
           disabled={!emailsOn || busy === 'monthly'} hint={!emailsOn ? 'Turn emails on below to use this.' : undefined}
@@ -70,8 +73,9 @@ export default function ExportCard() {
         <Switch label="Emails from LIFTR AI" hint="Turn off to stop all emails except password resets you ask for."
           checked={emailsOn} disabled={busy === 'emails'} onChange={() => save('emails', () => userApi.setEmailUpdates(!emailsOn))} />
       </div>
-      <ErrorMessage message={error} />
       <p className="mt-3 flex items-center gap-1.5 text-xs text-ink-400"><Mail className="h-3.5 w-3.5" aria-hidden /> Every email also has a one-click unsubscribe link.</p>
+      </>}
+      <ErrorMessage message={error} />
     </Card>
   )
 }

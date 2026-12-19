@@ -43,9 +43,11 @@ public class ShareService {
     private final AchievementService achievementService;
     private final UserRepository userRepository;
     private final Clock clock;
+    private final com.liftr.user.GuestGuard guestGuard;
 
     @Transactional
     public ShareCard create(Long userId, boolean showName, ZoneId zone) {
+        guestGuard.requireAccount(userId, "make public share links");
         Integer recent = jdbc.queryForObject("SELECT count(*) FROM progress_shares WHERE user_id = ? AND created_at > ?",
                 Integer.class, userId, Timestamp.from(clock.instant().minus(Duration.ofDays(1))));
         if (recent != null && recent >= MAX_PER_DAY) {

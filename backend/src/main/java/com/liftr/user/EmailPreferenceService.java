@@ -53,6 +53,9 @@ public class EmailPreferenceService {
     @Transactional
     public void setEmailUpdates(Long userId, boolean enabled) {
         User user = userRepository.findById(userId).orElseThrow();
+        if (user.isGuest()) {
+            throw new com.liftr.common.exception.GuestNotAllowedException("Guest mode can't receive emails. Save your account (it's free) to do this.");
+        }
         user.setEmailUpdates(enabled);
     }
 

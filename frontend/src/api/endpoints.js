@@ -9,6 +9,7 @@ export const authApi = {
   login: (body) => data(api.post('/api/auth/login', body)),
   forgotPassword: (email) => data(api.post('/api/auth/forgot-password', { email })),
   resetPassword: (token, password) => data(api.post('/api/auth/reset-password', { token, password })),
+  guest: () => data(api.post('/api/auth/guest')),
 }
 
 export const userApi = {
@@ -20,6 +21,8 @@ export const userApi = {
   deleteAccount: (password) => data(api.delete('/api/users/me', { data: { password } })),
   setEmailUpdates: (enabled) => data(api.put('/api/users/me/email-updates', { enabled })),
   unsubscribe: (u, t) => data(api.post('/api/email/unsubscribe', { u, t })),
+  claimGuest: (body) => data(api.post('/api/users/me/claim', body)),
+  leaveGuest: () => api.delete('/api/users/me/guest'),
 }
 
 export const fitnessApi = {

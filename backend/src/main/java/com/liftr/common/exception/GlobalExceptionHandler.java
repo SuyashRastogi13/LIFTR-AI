@@ -79,6 +79,11 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.FORBIDDEN, "You don't have access to this.");
     }
 
+    @ExceptionHandler(GuestNotAllowedException.class)
+    ResponseEntity<ApiError> handleGuest(GuestNotAllowedException ex) {
+        return error(HttpStatus.FORBIDDEN, ex.getMessage());
+    }
+
     @ExceptionHandler(TooManyRequestsException.class)
     ResponseEntity<ApiError> handleTooMany(TooManyRequestsException ex) {
         return error(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage());

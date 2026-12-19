@@ -25,7 +25,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         // Every test signs up from the same address; keep the per-IP limits out of the way.
         "app.rate-limit.register-per-hour=100000",
         "app.rate-limit.login-per-15-min=100000",
-        "app.rate-limit.password-reset-per-hour=100000"})
+        "app.rate-limit.password-reset-per-hour=100000",
+        "app.rate-limit.guests-per-hour=100000"})
 @AutoConfigureMockMvc
 @Transactional
 public abstract class IntegrationTest {

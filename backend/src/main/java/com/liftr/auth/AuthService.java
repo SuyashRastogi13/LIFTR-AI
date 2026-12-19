@@ -78,7 +78,7 @@ public class AuthService {
     }
 
     /** The first admin comes from ADMIN_EMAILS; after that, admins can promote others in the app. */
-    private void promoteIfListedAdmin(User user) {
+    void promoteIfListedAdmin(User user) {
         boolean listed = appProperties.adminEmails().stream()
                 .anyMatch(e -> e != null && e.trim().equalsIgnoreCase(user.getEmail()));
         if (listed && user.getRole() != Role.ADMIN) {

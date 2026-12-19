@@ -5,6 +5,7 @@ import Logo from '../components/Logo'
 import ThemeToggle from '../components/ThemeToggle'
 import { IconTile } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
+import { GuestButton } from '../components/Guest'
 
 const FEATURES = [
   { icon: Utensils, tone: 'energy', title: 'Nutrition tracking', text: 'Log meals from a food database or your own recipes. Calories and macros add up against your targets.' },
@@ -47,6 +48,7 @@ export default function Landing() {
             Start free <ArrowRight className="h-4 w-4" />
           </Link>
           <Link to="/login" className="rounded-xl border border-ink-600 px-6 py-3 font-medium text-ink-100 hover:bg-ink-800">I have an account</Link>
+          <GuestButton />
         </div>
       </section>
 

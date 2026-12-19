@@ -1,4 +1,4 @@
-import { Settings as SettingsIcon } from 'lucide-react'
+import { Save, Settings as SettingsIcon } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { errorMessage, fieldErrors, tokenStore } from '../api/client'
 import { fitnessApi, userApi } from '../api/endpoints'
@@ -8,10 +8,11 @@ import ProfileForm from '../components/ProfileForm'
 import RemindersCard from '../components/RemindersCard'
 import DeleteAccountCard from '../components/DeleteAccountCard'
 import WorkoutReminderCard from '../components/WorkoutReminderCard'
-import { Button, Card, ErrorMessage, Field, Input, LoadingSpinner, PageHeader, Tabs } from '../components/ui'
+import { Button, Card, CardTitle, ErrorMessage, Field, Input, LoadingSpinner, PageHeader, Tabs } from '../components/ui'
 import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { num } from '../utils/format'
+import { SaveGuestForm } from '../components/Guest'
 
 function Saved({ show }) {
   return show ? <span className="text-sm text-brand-400" role="status">Saved</span> : null
@@ -136,7 +137,7 @@ function PasswordForm() {
 }
 
 export default function Settings() {
-  const { refreshUser } = useAuth()
+  const { user, refreshUser } = useAuth()
   // The tab lives in the URL (?tab=account), so links can open a tab directly.
   const [params, setParams] = useSearchParams()
   const TABS = ['profile', 'targets', 'app', 'account']
@@ -198,9 +199,14 @@ export default function Settings() {
 
       {tab === 'account' && (
         <div className="space-y-6">
-          <PasswordForm />
+          {user?.guest ? (
+            <Card accent="energy">
+              <CardTitle icon={Save} tone="energy" title="Save your account" subtitle="You’re in guest mode. Save it to keep your data, set a password and get emails." />
+              <SaveGuestForm />
+            </Card>
+          ) : <PasswordForm />}
           <ExportCard />
-          <DeleteAccountCard />
+          {!user?.guest && <DeleteAccountCard />}
         </div>
       )}
     </div>

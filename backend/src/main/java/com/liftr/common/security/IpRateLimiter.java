@@ -28,7 +28,8 @@ public class IpRateLimiter {
         REGISTER(Duration.ofHours(1)),
         LOGIN(Duration.ofMinutes(15)),
         PASSWORD_RESET(Duration.ofHours(1)),
-        VISIT(Duration.ofHours(1));
+        VISIT(Duration.ofHours(1)),
+        GUEST(Duration.ofHours(1));
 
         final Duration window;
 
@@ -45,10 +46,11 @@ public class IpRateLimiter {
                          @Value("${app.rate-limit.register-per-hour:20}") int registerPerHour,
                          @Value("${app.rate-limit.login-per-15-min:60}") int loginPer15Min,
                          @Value("${app.rate-limit.password-reset-per-hour:10}") int resetPerHour,
-                         @Value("${app.rate-limit.visits-per-hour:600}") int visitsPerHour) {
+                         @Value("${app.rate-limit.visits-per-hour:600}") int visitsPerHour,
+                         @Value("${app.rate-limit.guests-per-hour:10}") int guestsPerHour) {
         this.clock = clock;
         this.limits = Map.of(Action.REGISTER, registerPerHour, Action.LOGIN, loginPer15Min,
-                Action.PASSWORD_RESET, resetPerHour, Action.VISIT, visitsPerHour);
+                Action.PASSWORD_RESET, resetPerHour, Action.VISIT, visitsPerHour, Action.GUEST, guestsPerHour);
     }
 
     /** Counts one request from this IP, or throws 429 if it is over the limit. */

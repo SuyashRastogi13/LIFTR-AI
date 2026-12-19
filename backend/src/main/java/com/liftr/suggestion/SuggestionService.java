@@ -29,9 +29,11 @@ public class SuggestionService {
     private final JdbcTemplate jdbc;
     private final UserRepository userRepository;
     private final Clock clock;
+    private final com.liftr.user.GuestGuard guestGuard;
 
     @Transactional
     public MySuggestion create(Long userId, SuggestionRequest req) {
+        guestGuard.requireAccount(userId, "send suggestions");
         Timestamp since = Timestamp.from(clock.instant().minus(Duration.ofDays(1)));
         Integer recent = jdbc.queryForObject("SELECT count(*) FROM suggestions WHERE user_id = ? AND created_at > ?",
                 Integer.class, userId, since);

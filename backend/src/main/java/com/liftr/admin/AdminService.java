@@ -47,8 +47,8 @@ public class AdminService {
     @Transactional(readOnly = true)
     public StatsResponse stats(Long adminId) {
         requireAdmin(adminId);
-        return new StatsResponse(userRepository.count(), userRepository.countByRole(Role.ADMIN),
-                userRepository.countByCreatedAtAfter(clock.instant().minus(Duration.ofDays(7))),
+        return new StatsResponse(userRepository.countByGuestExpiresAtIsNull(), userRepository.countByRole(Role.ADMIN),
+                userRepository.countByGuestExpiresAtIsNullAndCreatedAtAfter(clock.instant().minus(Duration.ofDays(7))),
                 foodEntryRepository.count(), workoutRepository.count(), waterEntryRepository.count(),
                 foodRepository.count());
     }
@@ -56,7 +56,7 @@ public class AdminService {
     @Transactional(readOnly = true)
     public List<AdminUserResponse> users(Long adminId) {
         requireAdmin(adminId);
-        return userRepository.findTop200ByOrderByCreatedAtDesc().stream().map(this::toResponse).toList();
+        return userRepository.findTop200ByGuestExpiresAtIsNullOrderByCreatedAtDesc().stream().map(this::toResponse).toList();
     }
 
     @Transactional

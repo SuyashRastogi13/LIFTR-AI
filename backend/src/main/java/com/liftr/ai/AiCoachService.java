@@ -37,7 +37,7 @@ public class AiCoachService {
     private final com.liftr.ai.history.ChatHistoryService historyService;
 
     public AiStatusResponse status(Long userId) {
-        return new AiStatusResponse(gateway.isConfigured(), rateLimiter.remaining(userId), props.requestsPerHour());
+        return new AiStatusResponse(gateway.isConfigured(), rateLimiter.remaining(userId), rateLimiter.limit(userId));
     }
 
     /**

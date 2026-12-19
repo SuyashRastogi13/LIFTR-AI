@@ -17,6 +17,15 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     java.util.List<User> findTop200ByOrderByCreatedAtDesc();
 
+    // Guest-mode accounts are left out of the admin numbers and list.
+    long countByGuestExpiresAtIsNull();
+
+    long countByGuestExpiresAtIsNullAndCreatedAtAfter(java.time.Instant since);
+
+    java.util.List<User> findTop200ByGuestExpiresAtIsNullOrderByCreatedAtDesc();
+
+    java.util.List<User> findByGuestExpiresAtBefore(java.time.Instant time);
+
     /** One SQL DELETE; the database's ON DELETE CASCADE removes the user's logs, plans and chats with it. */
     @org.springframework.data.jpa.repository.Modifying(flushAutomatically = true, clearAutomatically = true)
     @org.springframework.data.jpa.repository.Query("delete from User u where u.id = :id")

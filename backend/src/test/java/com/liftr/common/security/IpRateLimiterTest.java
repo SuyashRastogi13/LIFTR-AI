@@ -29,7 +29,7 @@ class IpRateLimiterTest {
     @Test
     void blocksAnIpOverTheLimitUntilTheWindowPasses() {
         TestClock clock = new TestClock();
-        IpRateLimiter limiter = new IpRateLimiter(clock, 3, 60, 10, 600);
+        IpRateLimiter limiter = new IpRateLimiter(clock, 3, 60, 10, 600, 10);
         for (int i = 0; i < 3; i++) {
             limiter.acquire(Action.REGISTER, "1.2.3.4");
         }

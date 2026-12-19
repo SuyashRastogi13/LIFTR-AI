@@ -17,6 +17,7 @@ backend and PostgreSQL.
 |------|-----------------|
 | **Account** | Register, log in (JWT), change password, and reset a forgotten password with a one-time email link. Five wrong passwords lock that email for 15 minutes. |
 | **Your data** | Download a summary of this month so far from the Dashboard, or everything from Settings. Users who opt in get each month's PDF by email on the last day of the month. Every email has a one-click unsubscribe link, and you can delete your account and all its data in Settings. |
+| **Guest mode** | “Try as guest” opens a private account with two weeks of sample data, no email needed. Guests can use every page; emails, share links, suggestions and password changes need a saved account, and the AI is limited to 5 requests an hour. Save it any time to keep the data; otherwise it's deleted after 24 hours. |
 | **New users** | A short walkthrough on the first visit to the Dashboard. Privacy policy and terms pages are linked from sign-up. |
 | **Share progress** | Make a picture of your level, XP, streak and badges with a link anyone can open. Share it to WhatsApp, Telegram, Reddit, X, Facebook or LinkedIn, download the picture for Instagram, or paste the link in Discord, where the card shows as the preview. |
 | **Suggestions** | Send an idea or report a problem from the Suggestions page. Admins see each one with the sender's email. |
@@ -144,8 +145,8 @@ response shapes are in Swagger when running locally.
 
 | Area | Endpoints |
 |------|-----------|
-| Auth | `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password` |
-| User | `GET /api/users/me`, `GET`/`PUT /api/users/profile`, `PUT /api/users/change-password`, `PUT /api/users/me/monthly-export`, `PUT /api/users/me/email-updates`, `DELETE /api/users/me`, `POST /api/email/unsubscribe` |
+| Auth | `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/guest`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password` |
+| User | `GET /api/users/me`, `GET`/`PUT /api/users/profile`, `PUT /api/users/change-password`, `PUT /api/users/me/monthly-export`, `PUT /api/users/me/email-updates`, `DELETE /api/users/me`, `POST /api/users/me/claim`, `DELETE /api/users/me/guest`, `POST /api/email/unsubscribe` |
 | Fitness | `GET /api/fitness/calculations`, `GET`/`PUT /api/fitness/targets` |
 | Nutrition | `GET /api/foods?query=`, `POST`/`PUT`/`DELETE /api/nutrition/entries`, `GET /api/nutrition/daily`, `GET /api/nutrition/history` |
 | Workouts | `GET /api/exercises`, `GET`/`POST`/`PUT`/`DELETE /api/workouts`, `GET /api/workouts/personal-records`, `GET /api/workouts/stats`, `GET /api/workouts/exercises/{id}/history` |

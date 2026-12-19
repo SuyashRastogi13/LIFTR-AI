@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '../api/client'
 import { Button, ErrorMessage, Field, Input } from '../components/ui'
+import { GuestButton } from '../components/Guest'
 import { useAuth } from '../context/AuthContext'
 import AuthLayout from '../layouts/AuthLayout'
 
@@ -47,6 +48,9 @@ export default function Login() {
         </p>
         <Button type="submit" size="lg" className="w-full" loading={submitting}>Log in</Button>
       </form>
+      <div className="my-5 flex items-center gap-3 text-xs text-ink-400"><span className="h-px flex-1 bg-ink-700" />or<span className="h-px flex-1 bg-ink-700" /></div>
+      <GuestButton />
+      <p className="mt-2 text-center text-xs text-ink-400">Look around with sample data. No email needed.</p>
     </AuthLayout>
   )
 }

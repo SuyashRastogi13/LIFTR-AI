@@ -38,6 +38,21 @@ export function AuthProvider({ children }) {
     return res.user
   }, [])
 
+  // Guest mode: a temporary account with sample data, which can be saved later.
+  const startGuest = useCallback(async () => {
+    const res = await authApi.guest()
+    tokenStore.set(res.token)
+    setUser(res.user)
+    return res.user
+  }, [])
+
+  const saveGuest = useCallback(async (details) => {
+    const res = await userApi.claimGuest(details)
+    tokenStore.set(res.token)
+    setUser(res.user)
+    return res.user
+  }, [])
+
   const refreshUser = useCallback(async () => {
     const me = await userApi.me()
     setUser(me)
@@ -45,8 +60,8 @@ export function AuthProvider({ children }) {
   }, [])
 
   const value = useMemo(
-    () => ({ user, loading, login, register, logout, refreshUser }),
-    [user, loading, login, register, logout, refreshUser],
+    () => ({ user, loading, login, register, logout, refreshUser, startGuest, saveGuest }),
+    [user, loading, login, register, logout, refreshUser, startGuest, saveGuest],
   )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

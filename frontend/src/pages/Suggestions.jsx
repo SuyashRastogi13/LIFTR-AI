@@ -3,6 +3,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { errorMessage } from '../api/client'
 import { suggestionApi } from '../api/endpoints'
 import { Button, Card, CardTitle, ErrorMessage, Field, PageHeader, Textarea } from '../components/ui'
+import { GuestNote } from '../components/Guest'
+import { useAuth } from '../context/AuthContext'
 
 const CATEGORIES = [
   { value: 'IDEA', label: 'Idea', icon: Lightbulb, tone: 'border-brand-400 text-brand-400 bg-brand-400/10' },
@@ -12,6 +14,7 @@ const CATEGORIES = [
 
 /** Send an idea or report a problem. The team reads them on the Admin page. */
 export default function Suggestions() {
+  const { user } = useAuth()
   const [category, setCategory] = useState('IDEA')
   const [message, setMessage] = useState('')
   const [sending, setSending] = useState(false)
@@ -45,6 +48,7 @@ export default function Suggestions() {
       <PageHeader icon={Lightbulb} tone="energy" title="Suggestions" subtitle="Tell us what would make LIFTR AI better, or what isn’t working." />
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-start">
         <Card accent="energy">
+          {user?.guest ? <GuestNote text="Guests can’t send suggestions, so we can reply to a real email. Save your account (it’s free) and send yours." /> : (
           <form onSubmit={submit} className="space-y-4" noValidate>
             <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Type">
               {CATEGORIES.map((c) => (
@@ -63,6 +67,7 @@ export default function Suggestions() {
             <Button type="submit" loading={sending}><Send className="h-4 w-4" />Send suggestion</Button>
             <p className="text-xs text-ink-400">The team sees your name and email with it, so they can reply.</p>
           </form>
+          )}
         </Card>
         <Card>
           <CardTitle icon={MessageSquare} tone="water" title="You sent" subtitle="Your latest suggestions" />

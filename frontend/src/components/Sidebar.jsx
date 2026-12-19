@@ -31,7 +31,7 @@ export function UserBox() {
       <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand-400 text-sm font-bold text-ink-950">{initials}</div>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium">{user?.fullName}</p>
-        <p className="truncate text-xs text-ink-400">{user?.email}</p>
+        <p className="truncate text-xs text-ink-400">{user?.guest ? "Guest mode, not saved" : user?.email}</p>
       </div>
       <button onClick={logout} className="rounded-lg p-1.5 text-ink-300 hover:bg-ink-700 hover:text-ink-100" aria-label="Log out" title="Log out">
         <LogOut className="h-4 w-4" />
