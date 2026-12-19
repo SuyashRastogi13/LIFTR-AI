@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
-import Logo from '../components/Logo'
-import ThemeToggle from '../components/ThemeToggle'
+import StandaloneHeader from '../components/StandaloneHeader'
 
 const SECTIONS = [
   ['Using LIFTR AI', [
@@ -33,10 +32,7 @@ const SECTIONS = [
 export default function Terms() {
   return (
     <div className="min-h-screen">
-      <header className="mx-auto flex max-w-3xl items-center justify-between px-6 py-6">
-        <Link to="/" aria-label="LIFTR AI home"><Logo /></Link>
-        <ThemeToggle />
-      </header>
+      <StandaloneHeader />
       <main className="mx-auto max-w-3xl px-6 pb-16">
         <h1 className="font-display text-3xl font-bold tracking-tight">Terms of use</h1>
         <p className="mt-2 text-sm text-ink-400">Last updated 19 December 2026. Covers the LIFTR AI website and browser extension. See also the <Link to="/privacy" className="text-brand-400 hover:underline">privacy policy</Link>.</p>

@@ -1,11 +1,8 @@
 import { Coffee, CreditCard, Heart, Smartphone } from 'lucide-react'
 import QRCode from 'qrcode'
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import Logo from '../components/Logo'
-import ThemeToggle from '../components/ThemeToggle'
+import StandaloneHeader from '../components/StandaloneHeader'
 import { Card, CardTitle, IconTile, LoadingSpinner } from '../components/ui'
-import { useAuth } from '../context/AuthContext'
 import { useSupportOptions } from '../hooks/supportOptions'
 
 const AMOUNTS = [49, 99, 199, 499]
@@ -63,14 +60,10 @@ function UpiCard({ id, name }) {
 /** "Support LIFTR AI": links out to UPI, Stripe and Buy Me a Coffee. Only the options the owner set up are shown. */
 export default function Support() {
   const options = useSupportOptions()
-  const { user } = useAuth()
 
   return (
     <div className="min-h-screen">
-      <header className="mx-auto flex max-w-3xl items-center justify-between px-6 py-6">
-        <Link to={user ? '/dashboard' : '/'} aria-label="LIFTR AI home"><Logo /></Link>
-        <ThemeToggle />
-      </header>
+      <StandaloneHeader />
       <main className="mx-auto max-w-3xl px-6 pb-16">
         <div className="flex items-center gap-4">
           <IconTile icon={Heart} tone="energy" size="lg" />

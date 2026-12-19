@@ -3,8 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import api, { errorMessage } from '../api/client'
 import { shareApi } from '../api/endpoints'
-import Logo from '../components/Logo'
-import ThemeToggle from '../components/ThemeToggle'
+import StandaloneHeader from '../components/StandaloneHeader'
 import { Card, IconTile, LoadingSpinner } from '../components/ui'
 import { num } from '../utils/format'
 
@@ -30,10 +29,7 @@ export default function SharedProgress() {
 
   return (
     <div className="min-h-screen">
-      <header className="mx-auto flex max-w-4xl items-center justify-between px-6 py-6">
-        <Link to="/"><Logo /></Link>
-        <ThemeToggle />
-      </header>
+      <StandaloneHeader wide />
       <main className="mx-auto max-w-4xl px-6 pb-16">
         {error ? (
           <Card className="p-8 text-center">
