@@ -1,9 +1,9 @@
-import { Apple, Droplets, Dumbbell, Lightbulb, Pencil, Plus, ShieldCheck, Trash2, UserPlus, Users, Utensils } from 'lucide-react'
+import { Apple, BarChart3, Droplets, Dumbbell, Eye, Lightbulb, Pencil, Plus, ShieldCheck, Trash2, UserPlus, Users, Utensils } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { errorMessage, fieldErrors } from '../api/client'
 import { adminApi } from '../api/endpoints'
 import DashboardCard from '../components/DashboardCard'
-import { Button, Card, ConfirmationDialog, EmptyState, ErrorMessage, Field, Input, LoadingSpinner, Modal, PageHeader, Tabs } from '../components/ui'
+import { Button, Card, CardTitle, ConfirmationDialog, EmptyState, ErrorMessage, Field, Input, LoadingSpinner, Modal, PageHeader, Tabs } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { isoDate, num, shortDate } from '../utils/format'
 
@@ -252,6 +252,58 @@ function SuggestionsTab() {
   )
 }
 
+function VisitsTab() {
+  const [days, setDays] = useState(30)
+  const [stats, setStats] = useState(null)
+  const [error, setError] = useState('')
+
+  const load = useCallback(() => {
+    setError('')
+    adminApi.visits(days).then(setStats).catch((e) => setError(errorMessage(e)))
+  }, [days])
+  useEffect(load, [load])
+
+  if (error) return <ErrorMessage message={error} onRetry={load} />
+  if (!stats) return <LoadingSpinner />
+  const max = Math.max(1, ...stats.daily.map((d) => d.views))
+  const topMax = Math.max(1, ...stats.topPages.map((p) => p.views))
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+        <DashboardCard icon={Eye} tone="brand" label="Today" value={num(stats.visitorsToday)} sub={`visitors · ${num(stats.viewsToday)} page views`} />
+        <DashboardCard icon={Users} tone="train" label="Last 7 days" value={num(stats.visitors7)} sub={`daily visitors added up · ${num(stats.views7)} views`} />
+        <DashboardCard icon={BarChart3} tone="water" label={`Last ${stats.days} days`} value={num(stats.visitorsTotal)} sub={`daily visitors added up · ${num(stats.viewsTotal)} views`} />
+      </div>
+      <Card accent="brand">
+        <CardTitle icon={BarChart3} tone="brand" title="Visits per day" subtitle="Bar height is page views; the number on hover is visitors"
+          action={<Tabs value={String(days)} onChange={(v) => setDays(Number(v))} options={[{ value: '7', label: '7 days' }, { value: '30', label: '30 days' }, { value: '90', label: '90 days' }]} />} />
+        <div className="flex h-40 items-end gap-[3px]" role="img" aria-label={`Page views per day for the last ${stats.days} days`}>
+          {stats.daily.map((d) => (
+            <div key={d.date} className="group relative flex h-full flex-1 items-end" title={`${shortDate(d.date)}: ${d.visitors} visitors, ${d.views} views`}>
+              <div className="w-full rounded-t bg-brand-400/80 group-hover:bg-brand-400" style={{ height: `${Math.max(d.views ? 4 : 1, (d.views / max) * 100)}%` }} />
+            </div>
+          ))}
+        </div>
+        <div className="mt-2 flex justify-between text-xs text-ink-400"><span>{shortDate(stats.daily[0].date)}</span><span>Today</span></div>
+      </Card>
+      <Card accent="train">
+        <CardTitle icon={Eye} tone="train" title="Most visited pages" subtitle={`Last ${stats.days} days`} />
+        {stats.topPages.length === 0 ? <p className="text-sm text-ink-400">No visits yet.</p> : (
+          <ul className="space-y-3">
+            {stats.topPages.map((p) => (
+              <li key={p.path}>
+                <div className="mb-1 flex justify-between text-sm"><span className="font-mono text-xs">{p.path}</span><span className="text-xs text-ink-400">{num(p.views)}</span></div>
+                <div className="h-2 overflow-hidden rounded-full bg-ink-700"><div className="h-full rounded-full bg-train" style={{ width: `${(p.views / topMax) * 100}%` }} /></div>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="mt-4 text-xs text-ink-400">Counted on this server with no cookies. A visitor is counted once a day; link-preview bots are left out.</p>
+      </Card>
+    </div>
+  )
+}
+
 export default function Admin() {
   const { user } = useAuth()
   const [tab, setTab] = useState('foods')
@@ -269,7 +321,7 @@ export default function Admin() {
 
   return (
     <div className="space-y-6">
-      <PageHeader icon={ShieldCheck} tone="train" title="Admin" subtitle="Manage the food list, who can run this app, and read suggestions." />
+      <PageHeader icon={ShieldCheck} tone="train" title="Admin" subtitle="Manage the food list and admins, read suggestions, and see who visits." />
       <ErrorMessage message={error} />
       {stats && (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -279,8 +331,8 @@ export default function Admin() {
           <DashboardCard icon={Droplets} tone="water" label="Water entries" value={num(stats.waterEntries)} sub="all users" />
         </div>
       )}
-      <Tabs value={tab} onChange={setTab} options={[{ value: 'foods', label: 'Food list' }, { value: 'users', label: 'Users' }, { value: 'suggestions', label: 'Suggestions' }]} />
-      {tab === 'foods' ? <FoodsTab /> : tab === 'users' ? <UsersTab /> : <SuggestionsTab />}
+      <Tabs value={tab} onChange={setTab} options={[{ value: 'foods', label: 'Food list' }, { value: 'users', label: 'Users' }, { value: 'suggestions', label: 'Suggestions' }, { value: 'visits', label: 'Visitors' }]} />
+      {tab === 'foods' ? <FoodsTab /> : tab === 'users' ? <UsersTab /> : tab === 'visits' ? <VisitsTab /> : <SuggestionsTab />}
     </div>
   )
 }

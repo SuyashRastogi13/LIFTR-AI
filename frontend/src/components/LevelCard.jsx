@@ -1,6 +1,7 @@
 import { Flame, Star } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { num } from '../utils/format'
+import ShareProgressButton from './ShareProgress'
 import { IconTile } from './ui'
 
 /**
@@ -44,7 +45,10 @@ export default function LevelCard({ data, link = false, className = '' }) {
           </div>
         </div>
 
-        {link && <Link to="/achievements" className="text-sm font-medium text-brand-400 hover:underline">See badges</Link>}
+        <div className="flex items-center gap-3">
+          <ShareProgressButton />
+          {link && <Link to="/achievements" className="text-sm font-medium text-brand-400 hover:underline">See badges</Link>}
+        </div>
       </div>
     </section>
   )

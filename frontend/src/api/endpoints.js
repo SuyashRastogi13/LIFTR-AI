@@ -103,6 +103,7 @@ export const adminApi = {
   updateFood: (id, body) => data(api.put(`/api/admin/foods/${id}`, body)),
   deleteFood: (id) => data(api.delete(`/api/admin/foods/${id}`)),
   suggestions: () => data(api.get('/api/admin/suggestions')),
+  visits: (days = 30) => data(api.get('/api/admin/visits', { params: { days } })),
   deleteSuggestion: (id) => data(api.delete(`/api/admin/suggestions/${id}`)),
 }
 
@@ -121,4 +122,11 @@ export const achievementsApi = {
 export const suggestionApi = {
   send: (category, message) => data(api.post('/api/suggestions', { category, message })),
   mine: () => data(api.get('/api/suggestions/mine')),
+}
+
+export const shareApi = {
+  create: (showName) => data(api.post('/api/shares', { showName })),
+  mine: () => data(api.get('/api/shares/mine')),
+  remove: (id) => api.delete(`/api/shares/${id}`),
+  view: (slug) => data(api.get(`/api/public/shares/${encodeURIComponent(slug)}`)),
 }

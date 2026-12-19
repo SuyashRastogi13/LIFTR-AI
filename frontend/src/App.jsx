@@ -4,6 +4,7 @@ import { LoadingSpinner } from './components/ui'
 import { AuthProvider } from './context/AuthContext'
 import { ThemeProvider } from './context/ThemeContext'
 import AppLayout from './layouts/AppLayout'
+import VisitTracker from './components/VisitTracker'
 
 // lazy(): each page is downloaded only when first visited, so the first load is smaller.
 const Coach = lazy(() => import('./pages/Coach'))
@@ -20,6 +21,7 @@ const Privacy = lazy(() => import('./pages/Privacy'))
 const Terms = lazy(() => import('./pages/Terms'))
 const Unsubscribe = lazy(() => import('./pages/Unsubscribe'))
 const Suggestions = lazy(() => import('./pages/Suggestions'))
+const SharedProgress = lazy(() => import('./pages/SharedProgress'))
 const Nutrition = lazy(() => import('./pages/Nutrition'))
 const Onboarding = lazy(() => import('./pages/Onboarding'))
 const Plans = lazy(() => import('./pages/Plans'))
@@ -33,6 +35,7 @@ export default function App() {
     <ThemeProvider>
     <AuthProvider>
       <BrowserRouter>
+        <VisitTracker />
         <Suspense fallback={<LoadingSpinner className="min-h-screen" />}>
         <Routes>
           {/* Public pages */}
@@ -44,6 +47,7 @@ export default function App() {
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/unsubscribe" element={<Unsubscribe />} />
+          <Route path="/s/:slug" element={<SharedProgress />} />
           <Route path="/onboarding" element={<Onboarding />} />
 
           {/* Logged-in pages: AppLayout checks the login and draws the sidebar */}

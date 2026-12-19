@@ -8,16 +8,20 @@ const SECTIONS = [
     'Your fitness profile: age, height, weight, sex, goal, activity level, experience and diet preference.',
     'What you log: meals, water, workouts, plans, weight and body measurements, and your chats with the AI coach.',
     'Settings you choose, such as the monthly PDF email. Reminder settings stay on your own device.',
+    'Suggestions you send from the Suggestions page, with your name and email so we can reply.',
   ]],
   ['How we use it', [
     'To show your dashboard, charts, targets, XP level and badges.',
     'To answer the AI coach: your question and a short summary of your recent logs are sent to Google’s Gemini API to write the reply.',
     'To send emails you need: the welcome email, password reset links, and the monthly PDF if you turned it on. Emails are sent through Brevo.',
-    'We don’t sell your data, show ads, or use tracking or analytics tools.',
+    'A simple visit count: which page was opened (only the first part of the address, like /dashboard) and a daily visitor count. No cookies are used, and IP addresses are not stored; a one-way code that changes every day lets us count a visitor once a day.',
+    'Error reports: if the app crashes, the error and the page address (without anything after a ?) may be sent to Sentry so it can be fixed. No IP address, cookies or what you typed are included.',
+    'We don’t sell your data or show ads.',
   ]],
   ['Who can see it', [
     'Only you. Every request is checked against your login, and one person’s data is never shown to another.',
-    'The app runs on Render (web server and database). Google (AI replies) and Brevo (emails) only get what each step above needs.',
+    'Except what you share on purpose: a “Share my progress” link shows your level, XP, streak, workout and record counts, badges and, if you choose, your first name, to anyone who has the link. It never shows your email, weight or logs. You can delete a share link at any time.',
+    'The app runs on Render (web server and database). Google (AI replies), Brevo (emails) and Sentry (error reports) only get what each step above needs.',
   ]],
   ['The browser extension', [
     'The LIFTR AI extension uses the same account and server as this website.',
