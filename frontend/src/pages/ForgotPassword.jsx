@@ -1,5 +1,5 @@
 import { MailCheck } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { errorMessage } from '../api/client'
 import { authApi } from '../api/endpoints'
@@ -15,6 +15,33 @@ export default function ForgotPassword() {
   const [sent, setSent] = useState(false)
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  // After sending, "Resend link" waits a minute, so people don't fire off many emails.
+  const [wait, setWait] = useState(0)
+  const [resent, setResent] = useState(false)
+
+  useEffect(() => {
+    if (wait <= 0) return undefined
+    const t = setTimeout(() => setWait((w) => w - 1), 1000)
+    return () => clearTimeout(t)
+  }, [wait])
+
+  const send = async () => {
+    await authApi.forgotPassword(email.trim())
+    setWait(60)
+  }
+
+  const resend = async () => {
+    setError('')
+    setSubmitting(true)
+    try {
+      await send()
+      setResent(true)
+    } catch (err) {
+      setError(errorMessage(err))
+    } finally {
+      setSubmitting(false)
+    }
+  }
 
   const onSubmit = async (e) => {
     e.preventDefault()
@@ -25,7 +52,8 @@ export default function ForgotPassword() {
     }
     setSubmitting(true)
     try {
-      await authApi.forgotPassword(email.trim())
+      await send()
+      setResent(false)
       setSent(true)
     } catch (err) {
       setError(errorMessage(err))
@@ -46,7 +74,13 @@ export default function ForgotPassword() {
             It can take a minute or two. Check your spam folder too.
           </p>
         </div>
-        <Button variant="secondary" className="mt-4 w-full" onClick={() => setSent(false)}>Use a different email</Button>
+        <ErrorMessage message={error} />
+        {resent && wait > 0 && <p className="mt-3 text-sm text-brand-400" role="status">We sent a new link. Only the newest emails need checking; any unused link still works for 30 minutes.</p>}
+        <Button className="mt-4 w-full" loading={submitting} disabled={wait > 0} onClick={resend}>
+          {wait > 0 ? `Resend link in ${wait} s` : 'Resend link'}
+        </Button>
+        <Button variant="secondary" className="mt-2 w-full" onClick={() => { setSent(false); setError('') }}>Use a different email</Button>
+        <p className="mt-3 text-xs text-ink-400">You can ask for up to 3 links an hour.</p>
       </AuthLayout>
     )
   }
