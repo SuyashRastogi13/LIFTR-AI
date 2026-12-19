@@ -47,6 +47,7 @@ public class MailConfig {
                 }
             };
         }
+        log.info("Email is set up: Brevo, sender {}", from);
         RestClient client = RestClient.builder()
                 .baseUrl("https://api.brevo.com/v3")
                 .defaultHeader("api-key", apiKey)
@@ -74,11 +75,13 @@ public class MailConfig {
                     body.put("attachment", List.of(Map.of("name", file.fileName(),
                             "content", java.util.Base64.getEncoder().encodeToString(file.content()))));
                 }
-                client.post().uri("/smtp/email")
+                // A refusal (wrong key, blocked IP, sender not verified) throws with Brevo's reason in the message.
+                String reply = client.post().uri("/smtp/email")
                         .contentType(MediaType.APPLICATION_JSON)
                         .body(body)
                         .retrieve()
-                        .toBodilessEntity();
+                        .body(String.class);
+                log.info("Email accepted by Brevo: \"{}\" {}", subject, reply);
             }
 
             @Override
