@@ -105,3 +105,8 @@ export const exportApi = {
   /** The user's data as a PDF file (Blob). */
   pdf: () => data(api.get('/api/export/pdf', { responseType: 'blob', timeout: 60000 })),
 }
+
+export const achievementsApi = {
+  /** XP, level, streaks and badges, all worked out from the user's own logs. */
+  summary: () => data(api.get('/api/achievements')),
+}

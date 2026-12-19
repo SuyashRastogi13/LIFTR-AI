@@ -3,11 +3,12 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { errorMessage } from '../api/client'
-import { dashboardApi } from '../api/endpoints'
+import { achievementsApi, dashboardApi } from '../api/endpoints'
 import ChartCard from '../components/ChartCard'
 import { useChart } from '../components/chartTheme'
 import CalorieHeatmap from '../components/CalorieHeatmap'
 import DashboardCard from '../components/DashboardCard'
+import LevelCard from '../components/LevelCard'
 import MonthlyExportPrompt from '../components/MonthlyExportPrompt'
 import WeekBars from '../components/WeekBars'
 import ProgressRing from '../components/ProgressRing'
@@ -22,10 +23,12 @@ export default function Dashboard() {
   const location = useLocation()
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
+  const [level, setLevel] = useState(null)
 
   const load = useCallback(() => {
     setError('')
     dashboardApi.summary().then(setData).catch((e) => setError(errorMessage(e)))
+    achievementsApi.summary().then(setLevel).catch(() => setLevel(null))
   }, [])
 
   useEffect(load, [load])
@@ -95,6 +98,8 @@ export default function Dashboard() {
             sub={workouts.streakWeeks > 0 ? `${workouts.streakWeeks}-week streak` : 'Start a streak this week'} />
         </div>
       </div>
+
+      {level && <LevelCard data={level} link />}
 
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Today's workout */}

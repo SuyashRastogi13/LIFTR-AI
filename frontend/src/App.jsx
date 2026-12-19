@@ -15,6 +15,7 @@ const ForgotPassword = lazy(() => import('./pages/ForgotPassword'))
 const ResetPassword = lazy(() => import('./pages/ResetPassword'))
 const Meals = lazy(() => import('./pages/Meals'))
 const Admin = lazy(() => import('./pages/Admin'))
+const Achievements = lazy(() => import('./pages/Achievements'))
 const Nutrition = lazy(() => import('./pages/Nutrition'))
 const Onboarding = lazy(() => import('./pages/Onboarding'))
 const Plans = lazy(() => import('./pages/Plans'))
@@ -50,6 +51,7 @@ export default function App() {
             <Route path="/settings" element={<Settings />} />
             <Route path="/meals" element={<Meals />} />
             <Route path="/admin" element={<Admin />} />
+            <Route path="/achievements" element={<Achievements />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />

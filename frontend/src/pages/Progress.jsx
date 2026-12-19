@@ -2,9 +2,11 @@ import { ClipboardList, Pencil, Plus, Ruler, Scale, Trash2, TrendingDown, Trendi
 import { useCallback, useEffect, useState } from 'react'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { errorMessage, fieldErrors } from '../api/client'
-import { progressApi } from '../api/endpoints'
+import { achievementsApi, progressApi } from '../api/endpoints'
 import ChartCard from '../components/ChartCard'
 import CompareCard from '../components/CompareCard'
+import LevelCard from '../components/LevelCard'
+import LiftChart from '../components/LiftChart'
 import { useChart } from '../components/chartTheme'
 import DashboardCard from '../components/DashboardCard'
 import { Button, Card, ConfirmationDialog, EmptyState, ErrorMessage, Field, Input, LoadingSpinner, Modal, PageHeader, Tabs } from '../components/ui'
@@ -67,6 +69,9 @@ export default function Progress() {
   const [editing, setEditing] = useState(undefined)
   const [toDelete, setToDelete] = useState(null)
   const [deleting, setDeleting] = useState(false)
+  const [level, setLevel] = useState(null)
+
+  useEffect(() => { achievementsApi.summary().then(setLevel).catch(() => setLevel(null)) }, [])
 
   const load = useCallback(() => {
     setError('')
@@ -97,6 +102,7 @@ export default function Progress() {
     <div className="space-y-6">
       <PageHeader icon={TrendingUp} tone="weight" title="Progress" subtitle="Track weight and measurements to see the real trend."
         actions={<Button onClick={() => setEditing(null)}><Plus className="h-4 w-4" />Add entry</Button>} />
+      {level && <LevelCard data={level} link />}
       <Tabs value={range} onChange={setRange} options={[
         { value: 'WEEK', label: 'Week' }, { value: 'MONTH', label: 'Month' }, { value: 'QUARTER', label: '3 months' }, { value: 'ALL', label: 'All' }]} />
       <ErrorMessage message={error} onRetry={load} />
@@ -166,6 +172,7 @@ export default function Progress() {
         </>
       )}
 
+      <LiftChart />
       <CompareCard />
 
       <Modal open={editing !== undefined} title={editing ? 'Edit entry' : 'Add progress entry'} onClose={() => setEditing(undefined)}>

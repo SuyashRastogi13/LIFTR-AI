@@ -4,6 +4,8 @@ import { Link } from 'react-router-dom'
 import { errorMessage } from '../api/client'
 import { planApi } from '../api/endpoints'
 import PlanEditor from '../components/PlanEditor'
+import RestTimer from '../components/RestTimer'
+import WorkoutReminderCard from '../components/WorkoutReminderCard'
 import { Button, Card, IconTile, ConfirmationDialog, EmptyState, ErrorMessage, LoadingSpinner, Modal, PageHeader } from '../components/ui'
 import { isoDate, titleCase } from '../utils/format'
 
@@ -150,6 +152,11 @@ export default function Plans() {
           )}
         </div>
       )}
+
+      <div className="grid gap-6 md:grid-cols-2 md:items-start">
+        <RestTimer />
+        <WorkoutReminderCard />
+      </div>
 
       <div>
         <h2 className="mb-3 font-display text-lg font-semibold">Templates</h2>

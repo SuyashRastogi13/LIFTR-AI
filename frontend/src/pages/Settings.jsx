@@ -6,6 +6,7 @@ import { ExtensionCard, InstallCard } from '../components/InstallCard'
 import ExportCard from '../components/ExportCard'
 import ProfileForm from '../components/ProfileForm'
 import RemindersCard from '../components/RemindersCard'
+import WorkoutReminderCard from '../components/WorkoutReminderCard'
 import { Button, Card, ErrorMessage, Field, Input, LoadingSpinner, PageHeader, Tabs } from '../components/ui'
 import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
@@ -187,6 +188,7 @@ export default function Settings() {
         <div className="grid max-w-4xl gap-6 md:grid-cols-2">
           <InstallCard />
           <RemindersCard />
+          <WorkoutReminderCard />
           <ExtensionCard />
         </div>
       )}

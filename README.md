@@ -17,6 +17,8 @@ backend and PostgreSQL.
 |------|-----------------|
 | **Account** | Register, log in (JWT), change password, and reset a forgotten password with a one-time email link. Five wrong passwords lock that email for 15 minutes. |
 | **Your data** | Download a PDF of everything you've logged from Settings. Users who opt in get each month's PDF by email on the last day of the month. |
+| **XP and badges** | Earn XP for workouts, personal records, weigh-ins and days you log food, hit protein or reach your water goal. Level up, keep a day streak and collect 14 badges. XP is worked out from your logs, so it can't drift. |
+| **Training tools** | Lift progress chart per exercise, a rest timer that beeps between sets, and an optional reminder when a planned workout isn't logged. |
 | **Site guide** | A round help button in the corner answers “where do I…?” questions and jumps to the right page. It runs in the browser from a built-in list, with no AI key. |
 | **Onboarding** | Enter age, height, weight, sex, goal, activity level and experience. The app works out BMI, BMR (Mifflin-St Jeor), TDEE and daily calorie, protein, carb, fat and water targets. You can override the targets later. |
 | **Nutrition** | Search 58 common foods or add a custom one, log by meal and servings, edit or delete entries, see daily totals against targets and a 14-day chart. |
@@ -148,6 +150,7 @@ response shapes are in Swagger when running locally.
 | Progress | `POST`/`PUT`/`DELETE /api/progress`, `GET /api/progress/history?range=`, `GET /api/progress/compare?aFrom=&aTo=&bFrom=&bTo=` |
 | Dashboard | `GET /api/dashboard/summary` |
 | Export | `GET /api/export/pdf` |
+| Achievements | `GET /api/achievements` |
 | AI | `GET /api/ai/status`, `POST /api/ai/chat`, `GET`/`DELETE /api/ai/conversations[/{id}]`, `POST /api/ai/meal-ideas`, `POST /api/ai/workout-plan` |
 | Admin | `GET /api/admin/stats`, `GET /api/admin/users`, `PUT /api/admin/users/{id}/role`, `GET`/`POST`/`PUT`/`DELETE /api/admin/foods` (ADMIN role only) |
 

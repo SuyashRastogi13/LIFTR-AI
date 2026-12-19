@@ -4,6 +4,7 @@ import { errorMessage } from '../api/client'
 import { workoutApi } from '../api/endpoints'
 import { isoDate } from '../utils/format'
 import ExercisePicker from './ExercisePicker'
+import RestTimer from './RestTimer'
 import { Button, ErrorMessage, Field, Input, Textarea } from './ui'
 
 const newRow = () => ({ key: crypto.randomUUID(), exerciseId: null, sets: 3, reps: 10, weightKg: '' })
@@ -81,6 +82,8 @@ export default function WorkoutForm({ workout, onSaved }) {
           <Plus className="h-4 w-4" />Add exercise
         </Button>
       </div>
+
+      <RestTimer compact />
 
       <Field label="Notes (optional)"><Textarea rows={2} maxLength={1000} value={form.notes} onChange={(e) => { const v = e.target.value; setForm((f) => ({ ...f, notes: v })) }} /></Field>
       <Button type="submit" className="w-full" loading={saving}>{workout ? 'Save changes' : 'Save workout'}</Button>

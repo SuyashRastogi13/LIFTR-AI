@@ -1,4 +1,4 @@
-import { Bot, CalendarRange, ChefHat, Droplets, Dumbbell, LayoutDashboard, Settings, ShieldCheck, TrendingUp, Utensils } from 'lucide-react'
+import { Award, Bot, CalendarRange, ChefHat, Droplets, Dumbbell, LayoutDashboard, Settings, ShieldCheck, TrendingUp, Utensils } from 'lucide-react'
 
 export const navItems = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -8,6 +8,7 @@ export const navItems = [
   { to: '/plans', label: 'Plans', icon: CalendarRange },
   { to: '/hydration', label: 'Hydration', icon: Droplets },
   { to: '/progress', label: 'Progress', icon: TrendingUp },
+  { to: '/achievements', label: 'Achievements', icon: Award },
   { to: '/coach', label: 'AI Coach', icon: Bot },
   { to: '/settings', label: 'Settings', icon: Settings },
   // Only shown to admins (see Sidebar); the backend checks the role as well.
