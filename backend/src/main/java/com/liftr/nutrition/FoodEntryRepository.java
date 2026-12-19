@@ -14,4 +14,8 @@ public interface FoodEntryRepository extends JpaRepository<FoodEntry, Long> {
     /** Entries in [from, to). */
     List<FoodEntry> findByUserIdAndConsumedAtGreaterThanEqualAndConsumedAtLessThanOrderByConsumedAtAsc(
             Long userId, Instant from, Instant to);
+
+    /** Everything the user ever logged, for the data export. */
+    List<FoodEntry> findByUserIdOrderByConsumedAtAsc(Long userId);
+
 }

@@ -26,4 +26,7 @@ public interface WorkoutRepository extends JpaRepository<Workout, Long> {
 
     /** Latest workout date, used for the training streak. */
     List<Workout> findTop60ByUserIdOrderByWorkoutDateDesc(Long userId);
+
+    List<Workout> findByUserIdOrderByWorkoutDateAscIdAsc(Long userId);
+
 }

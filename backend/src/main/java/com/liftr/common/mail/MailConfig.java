@@ -36,6 +36,12 @@ public class MailConfig {
                 }
 
                 @Override
+                public void send(String toEmail, String toName, String subject, String text, String html, Attachment file) {
+                    log.info("Email not sent (no email service). To: {} | {} | attachment {} ({} bytes)",
+                            toEmail, subject, file.fileName(), file.content().length);
+                }
+
+                @Override
                 public boolean isConfigured() {
                     return false;
                 }
@@ -48,12 +54,26 @@ public class MailConfig {
         return new MailSender() {
             @Override
             public void send(String toEmail, String toName, String subject, String text, String html) {
-                Map<String, Object> body = Map.of(
+                post(toEmail, toName, subject, html, null);
+            }
+
+            @Override
+            public void send(String toEmail, String toName, String subject, String text, String html, Attachment file) {
+                post(toEmail, toName, subject, html, file);
+            }
+
+            private void post(String toEmail, String toName, String subject, String html, Attachment file) {
+                Map<String, Object> body = new java.util.HashMap<>(Map.of(
                         "sender", Map.of("name", fromName, "email", from),
                         "to", List.of(Map.of("email", toEmail, "name", toName)),
                         "subject", subject,
                         // Brevo takes one body type per email; HTML shows the link as a button-like link.
-                        "htmlContent", html);
+                        "htmlContent", html));
+                if (file != null) {
+                    // Brevo takes attachments as base64 text.
+                    body.put("attachment", List.of(Map.of("name", file.fileName(),
+                            "content", java.util.Base64.getEncoder().encodeToString(file.content()))));
+                }
                 client.post().uri("/smtp/email")
                         .contentType(MediaType.APPLICATION_JSON)
                         .body(body)

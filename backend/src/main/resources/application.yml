@@ -66,6 +66,11 @@ app:
     # Brevo (free: 300 emails a day). Without these, emails go to the log.
     brevo-api-key: ${BREVO_API_KEY:}
     from: ${MAIL_FROM:}
+  data-export:
+    # From this date (yyyy-mm-dd, India time) every user is emailed a PDF of their
+    # data, once. Empty = off. Used before Render's free database expires.
+    date: ${DATA_EXPORT_DATE:}
+    expires-on: ${DATABASE_EXPIRES_ON:}
   # Comma-separated emails that become admins when they sign up or log in.
   admin-emails: ${ADMIN_EMAILS:}
   cors:

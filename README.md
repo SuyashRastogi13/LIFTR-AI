@@ -16,6 +16,7 @@ backend and PostgreSQL.
 | Area | What you can do |
 |------|-----------------|
 | **Account** | Register, log in (JWT), change password, and reset a forgotten password with a one-time email link. Five wrong passwords lock that email for 15 minutes. |
+| **Your data** | Download a PDF of everything you've logged from Settings. Before the free database expires, everyone is emailed their PDF automatically. |
 | **Site guide** | A round help button in the corner answers “where do I…?” questions and jumps to the right page. It runs in the browser from a built-in list, with no AI key. |
 | **Onboarding** | Enter age, height, weight, sex, goal, activity level and experience. The app works out BMI, BMR (Mifflin-St Jeor), TDEE and daily calorie, protein, carb, fat and water targets. You can override the targets later. |
 | **Nutrition** | Search 58 common foods or add a custom one, log by meal and servings, edit or delete entries, see daily totals against targets and a 14-day chart. |
@@ -146,6 +147,7 @@ response shapes are in Swagger when running locally.
 | Hydration | `POST`/`DELETE /api/hydration/entries`, `GET /api/hydration/daily`, `GET /api/hydration/history`, `PUT /api/hydration/goal`, `GET /api/hydration/goal-suggestion`, `PUT /api/hydration/creatine` |
 | Progress | `POST`/`PUT`/`DELETE /api/progress`, `GET /api/progress/history?range=`, `GET /api/progress/compare?aFrom=&aTo=&bFrom=&bTo=` |
 | Dashboard | `GET /api/dashboard/summary` |
+| Export | `GET /api/export/pdf` |
 | AI | `GET /api/ai/status`, `POST /api/ai/chat`, `GET`/`DELETE /api/ai/conversations[/{id}]`, `POST /api/ai/meal-ideas`, `POST /api/ai/workout-plan` |
 | Admin | `GET /api/admin/stats`, `GET /api/admin/users`, `PUT /api/admin/users/{id}/role`, `GET`/`POST`/`PUT`/`DELETE /api/admin/foods` (ADMIN role only) |
 

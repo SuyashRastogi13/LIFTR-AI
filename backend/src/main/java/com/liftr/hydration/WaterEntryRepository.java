@@ -12,4 +12,7 @@ public interface WaterEntryRepository extends JpaRepository<WaterEntry, Long> {
 
     List<WaterEntry> findByUserIdAndConsumedAtGreaterThanEqualAndConsumedAtLessThanOrderByConsumedAtAsc(
             Long userId, Instant from, Instant to);
+
+    List<WaterEntry> findByUserIdOrderByConsumedAtAsc(Long userId);
+
 }

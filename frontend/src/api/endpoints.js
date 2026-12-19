@@ -99,3 +99,8 @@ export const adminApi = {
   updateFood: (id, body) => data(api.put(`/api/admin/foods/${id}`, body)),
   deleteFood: (id) => data(api.delete(`/api/admin/foods/${id}`)),
 }
+
+export const exportApi = {
+  /** The user's data as a PDF file (Blob). */
+  pdf: () => data(api.get('/api/export/pdf', { responseType: 'blob', timeout: 60000 })),
+}

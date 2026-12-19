@@ -39,6 +39,12 @@
     </dependencyManagement>
 
     <dependencies>
+        <!-- OpenPDF: builds the "your data" PDF export (free, LGPL/MPL licence). -->
+        <dependency>
+            <groupId>com.github.librepdf</groupId>
+            <artifactId>openpdf</artifactId>
+            <version>2.4.1</version>
+        </dependency>
         <!-- Web layer: REST controllers, JSON (Jackson), embedded Tomcat -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

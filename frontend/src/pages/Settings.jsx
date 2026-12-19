@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { errorMessage, fieldErrors } from '../api/client'
 import { fitnessApi, userApi } from '../api/endpoints'
 import { ExtensionCard, InstallCard } from '../components/InstallCard'
+import ExportCard from '../components/ExportCard'
 import ProfileForm from '../components/ProfileForm'
 import RemindersCard from '../components/RemindersCard'
 import { Button, Card, ErrorMessage, Field, Input, LoadingSpinner, PageHeader, Tabs } from '../components/ui'
@@ -190,7 +191,12 @@ export default function Settings() {
         </div>
       )}
 
-      {tab === 'account' && <PasswordForm />}
+      {tab === 'account' && (
+        <div className="space-y-6">
+          <PasswordForm />
+          <ExportCard />
+        </div>
+      )}
     </div>
   )
 }

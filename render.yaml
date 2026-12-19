@@ -41,6 +41,10 @@ services:
         sync: false
       - key: ADMIN_EMAILS          # your own email, to get the Admin page
         sync: false
+      - key: DATA_EXPORT_DATE      # day 28: email everyone a PDF of their data, once
+        value: "2027-01-15"
+      - key: DATABASE_EXPIRES_ON   # free database created 18 Dec 2026, expires 30 days later
+        value: "2027-01-17"
       - key: BREVO_API_KEY         # for "forgot password" emails (free Brevo account); optional
         sync: false
       - key: MAIL_FROM             # the sender email you verified in Brevo
