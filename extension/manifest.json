@@ -1,14 +1,17 @@
 {
   "manifest_version": 3,
-  "name": "LIFTR AI",
-  "short_name": "LIFTR",
-  "version": "1.0.0",
-  "description": "Log water and quick meals to LIFTR AI and see today's totals from your toolbar.",
+  "name": "LIFTR AI – Fitness Tracker",
+  "short_name": "LIFTR AI",
+  "version": "1.1.0",
+  "description": "Log meals, water, weight and workouts, run a rest timer, track your XP level and ask the AI coach from your toolbar.",
+  "homepage_url": "https://liftr-ai.onrender.com",
   "action": {
     "default_popup": "popup.html",
     "default_title": "LIFTR AI",
     "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" }
   },
   "icons": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" },
-  "permissions": ["storage"]
+  "permissions": ["storage"],
+  "host_permissions": ["https://liftr-ai.onrender.com/*"],
+  "optional_host_permissions": ["https://*/*", "http://localhost/*", "http://127.0.0.1/*"]
 }

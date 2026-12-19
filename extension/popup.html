@@ -8,74 +8,210 @@
 <body>
   <header class="top">
     <div class="brand"><img src="icons/icon-32.png" alt="" width="22" height="22" /> LIFTR <span>AI</span></div>
-    <button id="logout" class="link" hidden>Log out</button>
+    <div class="top-actions">
+      <a id="open-app" class="icon-btn" target="_blank" rel="noopener" title="Open the full website" aria-label="Open the full website" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+      </a>
+      <button id="logout" class="icon-btn" title="Log out" aria-label="Log out" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+      </button>
+    </div>
   </header>
 
   <!-- Sign in -->
   <section id="login-view" hidden>
     <form id="login-form" class="card accent-brand" novalidate>
       <h1>Sign in</h1>
-      <p class="muted">Use your LIFTR account.</p>
+      <p class="muted">Use your LIFTR AI account.</p>
       <label>Email<input id="email" type="email" autocomplete="email" required /></label>
       <label>Password<input id="password" type="password" autocomplete="current-password" required /></label>
-      <details>
-        <summary>Server</summary>
-        <label>API address<input id="server" type="url" placeholder="http://localhost:8080" /></label>
-        <label>Website address<input id="app-url" type="url" placeholder="http://localhost:5173" /></label>
-      </details>
       <p id="login-error" class="error" role="alert" hidden></p>
       <button class="primary" type="submit" id="login-btn">Sign in</button>
+      <div class="login-links">
+        <a id="forgot-link" target="_blank" rel="noopener">Forgot password?</a>
+        <a id="register-link" target="_blank" rel="noopener">Create an account</a>
+      </div>
+      <details>
+        <summary>Server</summary>
+        <label>Server address<input id="server" type="url" placeholder="https://liftr-ai.onrender.com" /></label>
+        <p class="muted small">Only change this if you run your own copy of LIFTR AI.</p>
+      </details>
+      <p class="muted small privacy"><a id="privacy-link" target="_blank" rel="noopener">Privacy policy</a></p>
     </form>
   </section>
 
-  <!-- Today -->
+  <!-- Signed in -->
   <section id="main-view" hidden>
-    <p class="hello" id="hello"></p>
+    <p id="waking" class="notice" hidden>Waking the server up. The first load can take up to a minute.</p>
 
-    <div class="card accent-water">
-      <div class="row">
-        <div class="tile water">💧</div>
-        <div class="grow">
-          <p class="label">Water today</p>
-          <p class="value" id="water-value">–</p>
+    <!-- Today -->
+    <div id="tab-today" class="tab">
+      <div class="hero">
+        <p class="hero-date" id="today-date"></p>
+        <p class="hero-hi" id="hello"></p>
+        <div class="rings">
+          <div class="ring-box"><div class="ring" id="ring-kcal" style="--c:#fdba74"><span id="ring-kcal-pct">–</span></div><p>Calories</p><small id="ring-kcal-val"></small></div>
+          <div class="ring-box"><div class="ring" id="ring-protein" style="--c:#6ee7b7"><span id="ring-protein-pct">–</span></div><p>Protein</p><small id="ring-protein-val"></small></div>
+          <div class="ring-box"><div class="ring" id="ring-water" style="--c:#67e8f9"><span id="ring-water-pct">–</span></div><p>Water</p><small id="ring-water-val"></small></div>
         </div>
-        <p class="pct water-text" id="water-pct"></p>
       </div>
-      <div class="bar"><div id="water-bar" class="fill water-bg"></div></div>
-      <div class="buttons">
-        <button class="outline" data-ml="250">+ 250 ml</button>
-        <button class="outline" data-ml="500">+ 500 ml</button>
-        <button class="outline" data-ml="750">+ 750 ml</button>
+
+      <div class="card accent-brand level">
+        <div class="row">
+          <div class="tile brand level-num" id="level-num">1</div>
+          <div class="grow">
+            <p class="label" id="level-label">Level 1</p>
+            <p class="value" id="level-title">Beginner</p>
+          </div>
+          <div class="streak"><span class="tile energy small-tile">🔥</span><span><b id="streak-days">0</b> <small id="streak-unit">days</small></span></div>
+        </div>
+        <div class="bar thick" role="progressbar" aria-label="Level progress"><div id="xp-bar" class="fill xp-bg"></div></div>
+        <div class="row between small-text"><span id="xp-line"></span><span id="xp-next"></span></div>
+        <a id="badges-link" class="mini-link" target="_blank" rel="noopener"></a>
+      </div>
+
+      <form id="weight-form" class="card accent-weight" novalidate>
+        <div class="row">
+          <div class="tile weight">⚖️</div>
+          <div class="grow">
+            <p class="label">Weight</p>
+            <p class="value" id="weight-value">–</p>
+          </div>
+        </div>
+        <div class="inline-form">
+          <input id="weight-input" type="number" inputmode="decimal" step="0.1" min="30" max="300" placeholder="Today’s weight (kg)" aria-label="Today’s weight in kg" />
+          <button class="outline weight-outline" type="submit">Save</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Food -->
+    <div id="tab-food" class="tab" hidden>
+      <div class="card accent-energy">
+        <div class="row">
+          <div class="tile energy">🍽️</div>
+          <div class="grow">
+            <p class="label">Calories today</p>
+            <p class="value" id="kcal-value">–</p>
+          </div>
+          <p class="pct energy-text" id="kcal-pct"></p>
+        </div>
+        <div class="bar"><div id="kcal-bar" class="fill energy-bg"></div></div>
+        <p class="muted small" id="macro-line"></p>
+      </div>
+      <div class="card accent-energy">
+        <div class="row gap">
+          <label class="meal">Meal
+            <select id="meal-type">
+              <option value="BREAKFAST">Breakfast</option>
+              <option value="LUNCH">Lunch</option>
+              <option value="DINNER">Dinner</option>
+              <option value="SNACK">Snack</option>
+            </select>
+          </label>
+          <label class="servings">Servings
+            <input id="servings" type="number" min="0.25" max="20" step="0.25" value="1" />
+          </label>
+        </div>
+        <label>Add food<input id="food-search" type="search" placeholder="Search, e.g. paneer, oats, egg" autocomplete="off" /></label>
+        <ul id="food-results" class="results"></ul>
+      </div>
+      <div class="card">
+        <p class="section-title">Logged today</p>
+        <ul id="food-list" class="entries"></ul>
       </div>
     </div>
 
-    <div class="card accent-energy">
-      <div class="row">
-        <div class="tile energy">🍽️</div>
-        <div class="grow">
-          <p class="label">Calories today</p>
-          <p class="value" id="kcal-value">–</p>
+    <!-- Water -->
+    <div id="tab-water" class="tab" hidden>
+      <div class="card accent-water center">
+        <div class="ring big" id="ring-water-big" style="--c:var(--water)"><span><b id="water-big-val">–</b><small id="water-big-goal"></small></span></div>
+        <div class="buttons">
+          <button class="outline water-outline" data-ml="250">+ 250 ml</button>
+          <button class="outline water-outline" data-ml="500">+ 500 ml</button>
+          <button class="outline water-outline" data-ml="750">+ 750 ml</button>
         </div>
-        <p class="pct energy-text" id="kcal-pct"></p>
+        <form id="water-form" class="inline-form" novalidate>
+          <input id="water-custom" type="number" min="1" max="5000" step="10" placeholder="Other amount (ml)" aria-label="Other amount in ml" />
+          <button class="outline water-outline" type="submit">Add</button>
+        </form>
       </div>
-      <div class="bar"><div id="kcal-bar" class="fill energy-bg"></div></div>
-      <p class="muted small" id="protein-line"></p>
-      <label class="meal">Meal
-        <select id="meal-type">
-          <option value="BREAKFAST">Breakfast</option>
-          <option value="LUNCH">Lunch</option>
-          <option value="DINNER">Dinner</option>
-          <option value="SNACK">Snack</option>
-        </select>
-      </label>
-      <label class="search">Quick log
-        <input id="food-search" type="search" placeholder="Search foods, e.g. paneer" autocomplete="off" />
-      </label>
-      <ul id="food-results" class="results"></ul>
+      <div class="card">
+        <p class="section-title">Today</p>
+        <ul id="water-list" class="entries"></ul>
+      </div>
+    </div>
+
+    <!-- Train -->
+    <div id="tab-train" class="tab" hidden>
+      <div class="card accent-train">
+        <div class="row">
+          <div class="tile train">🏋️</div>
+          <div class="grow">
+            <p class="label">Today’s workout</p>
+            <p class="value" id="plan-title">–</p>
+          </div>
+        </div>
+        <ul id="plan-list" class="plan"></ul>
+        <button id="plan-done" class="primary train-bg" hidden>Mark today as done</button>
+        <p class="muted small" id="plan-note"></p>
+      </div>
+      <div class="card accent-energy">
+        <div class="row between">
+          <p class="section-title flat">Rest timer</p>
+          <p id="timer-status" class="muted small flat">Pick a rest length</p>
+        </div>
+        <div class="timer">
+          <span id="timer-clock" class="timer-clock" aria-live="polite">1:30</span>
+          <div class="chips" role="group" aria-label="Rest length">
+            <button class="chip" data-rest="60">1 min</button>
+            <button class="chip active" data-rest="90">1.5 min</button>
+            <button class="chip" data-rest="120">2 min</button>
+            <button class="chip" data-rest="180">3 min</button>
+          </div>
+        </div>
+        <div class="buttons">
+          <button id="timer-start" class="outline energy-outline">Start</button>
+          <button id="timer-add" class="outline energy-outline">+15 s</button>
+          <button id="timer-reset" class="outline energy-outline">Reset</button>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="card stat accent-train"><p class="label">This week</p><p class="value" id="week-count">–</p></div>
+        <div class="card stat accent-energy"><p class="label">Week streak</p><p class="value" id="week-streak">–</p></div>
+      </div>
+    </div>
+
+    <!-- Coach -->
+    <div id="tab-coach" class="tab" hidden>
+      <div class="card accent-brand coach">
+        <div class="row between">
+          <p class="section-title flat">AI coach</p>
+          <button id="coach-new" class="link" hidden>New chat</button>
+        </div>
+        <div id="chat" class="chat" aria-live="polite">
+          <p class="muted small" id="chat-empty">Ask about your training, meals or progress. The coach reads your own logs.</p>
+        </div>
+        <div class="chips" id="coach-starters">
+          <button class="chip" data-q="How am I doing this week?">How am I doing this week?</button>
+          <button class="chip" data-q="What should I eat to hit my protein today?">Hit my protein today</button>
+        </div>
+        <form id="coach-form" class="inline-form" novalidate>
+          <input id="coach-input" maxlength="1000" placeholder="Ask the coach…" aria-label="Ask the coach" autocomplete="off" />
+          <button class="primary inline" id="coach-send" type="submit">Ask</button>
+        </form>
+      </div>
     </div>
 
     <p id="status" class="status" role="status"></p>
-    <a id="open-app" class="primary block" target="_blank" rel="noopener">Open LIFTR</a>
+
+    <nav class="tabs" aria-label="Sections">
+      <button data-tab="today" class="active"><span>🏠</span>Today</button>
+      <button data-tab="food"><span>🍽️</span>Food</button>
+      <button data-tab="water"><span>💧</span>Water</button>
+      <button data-tab="train"><span>🏋️</span>Train</button>
+      <button data-tab="coach"><span>🤖</span>Coach</button>
+    </nav>
   </section>
 
   <script src="popup.js"></script>

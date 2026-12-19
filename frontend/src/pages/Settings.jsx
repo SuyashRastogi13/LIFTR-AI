@@ -7,6 +7,7 @@ import ExportCard from '../components/ExportCard'
 import ProfileForm from '../components/ProfileForm'
 import RemindersCard from '../components/RemindersCard'
 import WorkoutReminderCard from '../components/WorkoutReminderCard'
+import DeleteAccountCard from '../components/DeleteAccountCard'
 import { Button, Card, ErrorMessage, Field, Input, LoadingSpinner, PageHeader, Tabs } from '../components/ui'
 import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
@@ -197,6 +198,7 @@ export default function Settings() {
         <div className="space-y-6">
           <PasswordForm />
           <ExportCard />
+          <DeleteAccountCard />
         </div>
       )}
     </div>

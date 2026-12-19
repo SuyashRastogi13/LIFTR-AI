@@ -62,6 +62,7 @@ export default function Landing() {
 
       <footer className="border-t border-ink-800 px-6 py-8 text-center text-xs text-ink-400">
         LIFTR AI gives general fitness information, not medical advice. Talk to a doctor before big changes to diet or training.
+        <Link to="/privacy" className="ml-2 underline hover:text-ink-200">Privacy policy</Link>
       </footer>
     </div>
   )

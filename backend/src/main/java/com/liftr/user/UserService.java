@@ -3,6 +3,7 @@ package com.liftr.user;
 import com.liftr.common.exception.BadRequestException;
 import com.liftr.common.exception.NotFoundException;
 import com.liftr.user.dto.ChangePasswordRequest;
+import com.liftr.user.dto.DeleteAccountRequest;
 import com.liftr.user.dto.MonthlyExportRequest;
 import com.liftr.user.dto.UserResponse;
 import lombok.RequiredArgsConstructor;
@@ -39,6 +40,15 @@ public class UserService {
         }
         user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
         // No save() needed: inside a transaction, JPA writes changes to managed entities on commit ("dirty checking").
+    }
+
+    @Transactional
+    public void deleteAccount(Long userId, DeleteAccountRequest request) {
+        User user = getUser(userId);
+        if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
+            throw new BadRequestException("Password is incorrect");
+        }
+        userRepository.deleteWithEverything(user.getId());
     }
 
     @Transactional

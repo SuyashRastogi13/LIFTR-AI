@@ -1,0 +1,61 @@
+import { Link } from 'react-router-dom'
+import Logo from '../components/Logo'
+import ThemeToggle from '../components/ThemeToggle'
+
+const SECTIONS = [
+  ['What we collect', [
+    'Your account: name, email address and password. The password is stored only as a one-way hash, never as plain text.',
+    'Your fitness profile: age, height, weight, sex, goal, activity level, experience and diet preference.',
+    'What you log: meals, water, workouts, plans, weight and body measurements, and your chats with the AI coach.',
+    'Settings you choose, such as the monthly PDF email. Reminder settings stay on your own device.',
+  ]],
+  ['How we use it', [
+    'To show your dashboard, charts, targets, XP level and badges.',
+    'To answer the AI coach: your question and a short summary of your recent logs are sent to Google’s Gemini API to write the reply.',
+    'To send emails you need: the welcome email, password reset links, and the monthly PDF if you turned it on. Emails are sent through Brevo.',
+    'We don’t sell your data, show ads, or use tracking or analytics tools.',
+  ]],
+  ['Who can see it', [
+    'Only you. Every request is checked against your login, and one person’s data is never shown to another.',
+    'The app runs on Render (web server and database). Google (AI replies) and Brevo (emails) only get what each step above needs.',
+  ]],
+  ['The browser extension', [
+    'The LIFTR AI extension uses the same account and server as this website.',
+    'It stores only your login token, your name, the server address and your current coach chat id, in the extension’s own storage on your device.',
+    'It doesn’t read the pages you visit or your browsing history.',
+  ]],
+  ['Your choices', [
+    'Download all your data as a PDF any time in Settings, then Account.',
+    'Delete your account in Settings, then Account. This deletes your account and everything you logged, straight away.',
+    'Turn the monthly PDF email on or off in Settings, then Account.',
+  ]],
+  ['Questions', [
+    'Open an issue on the project’s GitHub page: github.com/SuyashRastogi13/LIFTR-AI.',
+  ]],
+]
+
+/** Privacy policy. Public, and linked from the Chrome Web Store listing. */
+export default function Privacy() {
+  return (
+    <div className="min-h-screen">
+      <header className="mx-auto flex max-w-3xl items-center justify-between px-6 py-6">
+        <Link to="/" aria-label="LIFTR AI home"><Logo /></Link>
+        <ThemeToggle />
+      </header>
+      <main className="mx-auto max-w-3xl px-6 pb-16">
+        <h1 className="font-display text-3xl font-bold tracking-tight">Privacy policy</h1>
+        <p className="mt-2 text-sm text-ink-400">Last updated 19 December 2026. Covers the LIFTR AI website and the LIFTR AI browser extension.</p>
+        <div className="mt-8 space-y-8">
+          {SECTIONS.map(([heading, items]) => (
+            <section key={heading}>
+              <h2 className="font-display text-lg font-semibold">{heading}</h2>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-ink-300">
+                {items.map((t) => <li key={t}>{t}</li>)}
+              </ul>
+            </section>
+          ))}
+        </div>
+      </main>
+    </div>
+  )
+}
