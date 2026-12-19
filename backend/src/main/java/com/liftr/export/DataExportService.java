@@ -91,6 +91,12 @@ public class DataExportService {
         return build(userId, month);
     }
 
+    /** This month so far: the 1st of the current month (India time) up to today. Same layout as the monthly email. */
+    @Transactional(readOnly = true)
+    public byte[] buildCurrentMonthPdf(Long userId) {
+        return build(userId, YearMonth.from(clock.instant().atZone(zone)));
+    }
+
     private byte[] build(Long userId, YearMonth month) {
         User user = userRepository.findById(userId).orElseThrow(() -> new NotFoundException("User not found"));
         ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -98,13 +104,16 @@ public class DataExportService {
         PdfWriter.getInstance(doc, out);
         doc.open();
 
+        LocalDate today = LocalDate.ofInstant(clock.instant(), zone);
+        boolean soFar = month != null && month.equals(YearMonth.from(today));
         String title = month == null ? "LIFTR AI: your data"
-                : "LIFTR AI: your data for " + month.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH));
+                : "LIFTR AI: your data for " + month.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH))
+                + (soFar ? " so far" : "");
         doc.add(new Paragraph(title, TITLE));
         doc.add(new Paragraph(user.getFullName() + " · " + user.getEmail(), BOLD));
         doc.add(new Paragraph("Exported " + DATE_TIME.format(clock.instant().atZone(zone))
                 + " (India time). " + (month == null ? "Everything LIFTR AI has stored for your account."
-                : "Logs from " + DATE.format(month.atDay(1)) + " to " + DATE.format(month.atEndOfMonth())
+                : "Logs from " + DATE.format(month.atDay(1)) + " to " + DATE.format(soFar ? today : month.atEndOfMonth())
                 + ", with your current profile, targets and plans."), MUTED));
 
         LocalDate from = month == null ? null : month.atDay(1);

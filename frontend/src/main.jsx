@@ -3,6 +3,9 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
 import './hooks/install' // starts listening for the browser's install offer right away
+import { startErrorTracking } from './utils/errorTracking'
+
+startErrorTracking()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

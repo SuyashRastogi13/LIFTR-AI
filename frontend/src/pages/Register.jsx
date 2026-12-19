@@ -48,6 +48,7 @@ export default function Register() {
           <Input type="password" autoComplete="new-password" value={form.password} onChange={set('password')} aria-invalid={!!errors.password} />
         </Field>
         <Button type="submit" size="lg" className="w-full" loading={submitting}>Create account</Button>
+        <p className="text-center text-xs text-ink-400">By creating an account you agree to the <Link to="/terms" className="underline hover:text-ink-200">terms of use</Link> and <Link to="/privacy" className="underline hover:text-ink-200">privacy policy</Link>.</p>
       </form>
     </AuthLayout>
   )

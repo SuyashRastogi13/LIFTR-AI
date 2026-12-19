@@ -84,9 +84,9 @@ class PasswordResetApiTest extends IntegrationTest {
     @Test
     void welcomeEmailHasAPlainLink() {
         // Sign-up sends it after the account is committed; tests roll back, so call it directly here.
-        welcomeEmail.send("welcome-me@test.com", "Riya Sharma");
+        welcomeEmail.send(42L, "welcome-me@test.com", "Riya Sharma");
         ArgumentCaptor<String> html = ArgumentCaptor.forClass(String.class);
         verify(mailSender).send(eq("welcome-me@test.com"), anyString(), eq("Welcome to LIFTR AI"), anyString(), html.capture());
-        assertThat(html.getValue()).contains("Hi Riya").contains("/dashboard").doesNotContain("<a ");
+        assertThat(html.getValue()).contains("Hi Riya").contains("/dashboard").contains("/unsubscribe?u=42&amp;t=").doesNotContain("<a ");
     }
 }

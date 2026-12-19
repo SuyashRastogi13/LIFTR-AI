@@ -16,7 +16,9 @@ backend and PostgreSQL.
 | Area | What you can do |
 |------|-----------------|
 | **Account** | Register, log in (JWT), change password, and reset a forgotten password with a one-time email link. Five wrong passwords lock that email for 15 minutes. |
-| **Your data** | Download a PDF of everything you've logged from Settings. Users who opt in get each month's PDF by email on the last day of the month. |
+| **Your data** | Download a summary of this month so far from the Dashboard, or everything from Settings. Users who opt in get each month's PDF by email on the last day of the month. Every email has a one-click unsubscribe link, and you can delete your account and all its data in Settings. |
+| **New users** | A short walkthrough on the first visit to the Dashboard. Privacy policy and terms pages are linked from sign-up. |
+| **Suggestions** | Send an idea or report a problem from the Suggestions page. Admins see each one with the sender's email. |
 | **XP and badges** | Earn XP for workouts, personal records, weigh-ins and days you log food, hit protein or reach your water goal. Level up, keep a day streak and collect 14 badges. XP is worked out from your logs, so it can't drift. |
 | **Training tools** | Lift progress chart per exercise, a rest timer that beeps between sets, and an optional reminder when a planned workout isn't logged. |
 | **Site guide** | A round help button in the corner answers “where do I…?” questions and jumps to the right page. It runs in the browser from a built-in list, with no AI key. |
@@ -29,7 +31,8 @@ backend and PostgreSQL.
 | **Progress** | Weight and body measurements over a week, month, quarter or all time. Compare any two periods (this week vs last, this month vs last, or your own dates). |
 | **Dashboard** | Today's numbers, today's workout, recent activity and four charts. |
 | **AI Coach** | Chat that uses your profile and last 7 days of logs, with saved chats you can reopen or delete, plus an AI plan generator that returns an editable draft. |
-| **Admin** | Users listed in `ADMIN_EMAILS` get an Admin page: app stats, edit the shared food list, and make other users admins. |
+| **Admin** | Users listed in `ADMIN_EMAILS` get an Admin page: app stats, suggestions, edit the shared food list, and make other users admins. |
+| **Reliability** | Optional Sentry error tracking (`SENTRY_DSN`) and a daily encrypted database backup through GitHub Actions. |
 | **Install and extension** | Install LIFTR as an app (PWA) from the browser. A Chrome extension in `extension/` logs water or a food and shows today's totals from the toolbar. |
 
 <table>
@@ -135,13 +138,13 @@ How the AI is kept safe and honest:
 
 ## API overview
 
-All endpoints except `/api/auth/*` and the health check need a JWT. Full request and
+All endpoints except `/api/auth/*`, `/api/public/config`, `POST /api/email/unsubscribe` and the health check need a JWT. Full request and
 response shapes are in Swagger when running locally.
 
 | Area | Endpoints |
 |------|-----------|
 | Auth | `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password` |
-| User | `GET /api/users/me`, `GET`/`PUT /api/users/profile`, `PUT /api/users/change-password`, `PUT /api/users/me/monthly-export` |
+| User | `GET /api/users/me`, `GET`/`PUT /api/users/profile`, `PUT /api/users/change-password`, `PUT /api/users/me/monthly-export`, `PUT /api/users/me/email-updates`, `DELETE /api/users/me`, `POST /api/email/unsubscribe` |
 | Fitness | `GET /api/fitness/calculations`, `GET`/`PUT /api/fitness/targets` |
 | Nutrition | `GET /api/foods?query=`, `POST`/`PUT`/`DELETE /api/nutrition/entries`, `GET /api/nutrition/daily`, `GET /api/nutrition/history` |
 | Workouts | `GET /api/exercises`, `GET`/`POST`/`PUT`/`DELETE /api/workouts`, `GET /api/workouts/personal-records`, `GET /api/workouts/stats`, `GET /api/workouts/exercises/{id}/history` |
@@ -149,10 +152,11 @@ response shapes are in Swagger when running locally.
 | Hydration | `POST`/`DELETE /api/hydration/entries`, `GET /api/hydration/daily`, `GET /api/hydration/history`, `PUT /api/hydration/goal`, `GET /api/hydration/goal-suggestion`, `PUT /api/hydration/creatine` |
 | Progress | `POST`/`PUT`/`DELETE /api/progress`, `GET /api/progress/history?range=`, `GET /api/progress/compare?aFrom=&aTo=&bFrom=&bTo=` |
 | Dashboard | `GET /api/dashboard/summary` |
-| Export | `GET /api/export/pdf` |
+| Export | `GET /api/export/pdf`, `GET /api/export/pdf/month` |
+| Suggestions | `POST /api/suggestions`, `GET /api/suggestions/mine` |
 | Achievements | `GET /api/achievements` |
 | AI | `GET /api/ai/status`, `POST /api/ai/chat`, `GET`/`DELETE /api/ai/conversations[/{id}]`, `POST /api/ai/meal-ideas`, `POST /api/ai/workout-plan` |
-| Admin | `GET /api/admin/stats`, `GET /api/admin/users`, `PUT /api/admin/users/{id}/role`, `GET`/`POST`/`PUT`/`DELETE /api/admin/foods` (ADMIN role only) |
+| Admin | `GET /api/admin/stats`, `GET /api/admin/users`, `PUT /api/admin/users/{id}/role`, `GET`/`POST`/`PUT`/`DELETE /api/admin/foods`, `GET /api/admin/suggestions`, `DELETE /api/admin/suggestions/{id}` (ADMIN role only) |
 
 Errors always come back in one shape:
 `{"status": 400, "error": "...", "message": "...", "fields": {...}, "timestamp": "..."}`.

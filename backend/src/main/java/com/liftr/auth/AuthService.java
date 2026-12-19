@@ -44,7 +44,7 @@ public class AuthService {
         User user = new User(email, passwordEncoder.encode(request.password()), request.fullName().trim());
         promoteIfListedAdmin(user);
         userRepository.save(user);
-        welcomeEmail.sendAfterSignUp(user.getEmail(), user.getFullName());
+        welcomeEmail.sendAfterSignUp(user.getId(), user.getEmail(), user.getFullName());
         return toResponse(user);
     }
 

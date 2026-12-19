@@ -48,6 +48,7 @@ public class DataExportJob {
     private final UserRepository userRepository;
     private final DataExportService exportService;
     private final MailSender mailSender;
+    private final com.liftr.user.EmailPreferenceService emailPreferences;
     private final JdbcTemplate jdbc;
     private final Clock clock;
     private final boolean enabled;
@@ -55,12 +56,13 @@ public class DataExportJob {
     private final AtomicBoolean running = new AtomicBoolean(false);
 
     public DataExportJob(UserRepository userRepository, DataExportService exportService, MailSender mailSender,
-                         JdbcTemplate jdbc, Clock clock,
+                         com.liftr.user.EmailPreferenceService emailPreferences, JdbcTemplate jdbc, Clock clock,
                          @Value("${app.monthly-export.enabled:true}") boolean enabled,
                          @Value("${app.base-url}") String appUrl) {
         this.userRepository = userRepository;
         this.exportService = exportService;
         this.mailSender = mailSender;
+        this.emailPreferences = emailPreferences;
         this.jdbc = jdbc;
         this.clock = clock;
         this.enabled = enabled;
@@ -111,7 +113,7 @@ public class DataExportJob {
     int sendFor(YearMonth month) {
         String period = month.toString(); // 2026-12
         List<Long> pending = jdbc.queryForList(
-                "SELECT u.id FROM users u WHERE u.monthly_export = TRUE AND NOT EXISTS "
+                "SELECT u.id FROM users u WHERE u.monthly_export = TRUE AND u.email_updates = TRUE AND NOT EXISTS "
                         + "(SELECT 1 FROM monthly_export_log l WHERE l.user_id = u.id AND l.period = ?) "
                         + "ORDER BY u.id LIMIT " + MAX_PER_RUN, Long.class, period);
         int sent = 0;
@@ -134,7 +136,8 @@ public class DataExportJob {
                     + "meals, workouts, water, weight and measurements, and AI coach chats, plus your current profile, "
                     + "targets and plans.</p>"
                     + "<p>You get this because you turned on the monthly PDF. To stop it, open Settings, then Account, "
-                    + "at " + url + ".</p>"; // plain text, so the email service doesn't rewrite it into a tracking link
+                    + "at " + url + ".</p>" // plain text, so the email service doesn't rewrite it into a tracking link
+                    + com.liftr.auth.WelcomeEmailService.unsubscribeFooter(emailPreferences.unsubscribeLink(userId));
             mailSender.send(user.getEmail(), user.getFullName(), "Your LIFTR AI data for " + monthName,
                     null, html, new MailSender.Attachment("liftr-ai-" + month + ".pdf", pdf));
             jdbc.update("INSERT INTO monthly_export_log (user_id, period) VALUES (?, ?) ON CONFLICT DO NOTHING",

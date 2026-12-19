@@ -47,6 +47,18 @@ spring:
         multiplier: 2
         max-interval: 4s
 
+# Error tracking (free sentry.io account). Empty DSN = switched off.
+# No personal data is sent (no IPs, cookies or request bodies), and no
+# performance tracing, so the free quota goes to real errors only.
+sentry:
+  dsn: ${SENTRY_DSN:}
+  environment: ${SENTRY_ENVIRONMENT:${SPRING_PROFILES_ACTIVE:local}}
+  send-default-pii: false
+  traces-sample-rate: 0.0
+  logging:
+    minimum-event-level: error
+    minimum-breadcrumb-level: info
+
 server:
   port: ${PORT:8080}
   mime-mappings:
@@ -59,6 +71,9 @@ management:
         include: health
 
 app:
+  sentry:
+    # Optional separate Sentry project for the React website. Empty = use SENTRY_DSN.
+    frontend-dsn: ${SENTRY_FRONTEND_DSN:}
   # Address of the website, used in password reset emails. On Render,
   # RENDER_EXTERNAL_URL is set automatically to the service's own address.
   base-url: ${APP_BASE_URL:${RENDER_EXTERNAL_URL:http://localhost:5173}}

@@ -39,6 +39,19 @@
     </dependencyManagement>
 
     <dependencies>
+        <!-- Sentry: sends unexpected errors to sentry.io so they can be fixed.
+             Switched off unless SENTRY_DSN is set. -->
+        <dependency>
+            <groupId>io.sentry</groupId>
+            <artifactId>sentry-spring-boot-starter-jakarta</artifactId>
+            <version>8.69.0</version>
+        </dependency>
+        <!-- Sends log.error(...) lines to Sentry too (handled errors, scheduled jobs). -->
+        <dependency>
+            <groupId>io.sentry</groupId>
+            <artifactId>sentry-logback</artifactId>
+            <version>8.69.0</version>
+        </dependency>
         <!-- OpenPDF: builds the "your data" PDF export (free, LGPL/MPL licence). -->
         <dependency>
             <groupId>com.github.librepdf</groupId>

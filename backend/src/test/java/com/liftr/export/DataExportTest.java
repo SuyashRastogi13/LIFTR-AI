@@ -34,6 +34,7 @@ class DataExportTest extends IntegrationTest {
     @Autowired DataExportService exportService;
     @Autowired JdbcTemplate jdbc;
     @Autowired Clock clock;
+    @Autowired com.liftr.user.EmailPreferenceService emailPreferences;
 
     private String userWithData() throws Exception {
         String token = registerUserWithProfile();
@@ -54,7 +55,7 @@ class DataExportTest extends IntegrationTest {
     }
 
     private DataExportJob job() {
-        return new DataExportJob(userRepository, exportService, mailSender, jdbc, clock, true, "https://example.test");
+        return new DataExportJob(userRepository, exportService, mailSender, emailPreferences, jdbc, clock, true, "https://example.test");
     }
 
     @Test
@@ -91,6 +92,10 @@ class DataExportTest extends IntegrationTest {
 
         assertThat(job().sendFor(month)).isZero();               // never twice for the same month
         assertThat(job().sendFor(month.plusMonths(1))).isEqualTo(1); // next month again
+
+        // Emails turned off in Settings: no more monthly PDF, even though it's still switched on.
+        mvc.perform(withJson(auth(put("/api/users/me/email-updates"), yes), Map.of("enabled", false))).andExpect(status().isOk());
+        assertThat(job().sendFor(month.plusMonths(2))).isZero();
     }
 
     @Test

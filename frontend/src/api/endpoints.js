@@ -17,6 +17,9 @@ export const userApi = {
   saveProfile: (body) => data(api.put('/api/users/profile', body)),
   changePassword: (body) => data(api.put('/api/users/change-password', body)),
   setMonthlyExport: (enabled) => data(api.put('/api/users/me/monthly-export', { enabled })),
+  deleteAccount: (password) => data(api.delete('/api/users/me', { data: { password } })),
+  setEmailUpdates: (enabled) => data(api.put('/api/users/me/email-updates', { enabled })),
+  unsubscribe: (u, t) => data(api.post('/api/email/unsubscribe', { u, t })),
 }
 
 export const fitnessApi = {
@@ -99,14 +102,23 @@ export const adminApi = {
   createFood: (body) => data(api.post('/api/admin/foods', body)),
   updateFood: (id, body) => data(api.put(`/api/admin/foods/${id}`, body)),
   deleteFood: (id) => data(api.delete(`/api/admin/foods/${id}`)),
+  suggestions: () => data(api.get('/api/admin/suggestions')),
+  deleteSuggestion: (id) => data(api.delete(`/api/admin/suggestions/${id}`)),
 }
 
 export const exportApi = {
   /** The user's data as a PDF file (Blob). */
   pdf: () => data(api.get('/api/export/pdf', { responseType: 'blob', timeout: 60000 })),
+  /** This month so far (1st to today), the same PDF the month-end email sends. */
+  monthPdf: () => data(api.get('/api/export/pdf/month', { responseType: 'blob', timeout: 60000 })),
 }
 
 export const achievementsApi = {
   /** XP, level, streaks and badges, all worked out from the user's own logs. */
   summary: () => data(api.get('/api/achievements')),
+}
+
+export const suggestionApi = {
+  send: (category, message) => data(api.post('/api/suggestions', { category, message })),
+  mine: () => data(api.get('/api/suggestions/mine')),
 }

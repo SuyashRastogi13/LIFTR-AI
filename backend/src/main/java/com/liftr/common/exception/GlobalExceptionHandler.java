@@ -87,6 +87,7 @@ public class GlobalExceptionHandler {
     /** Anything unexpected: log the details, but never send stack traces to the client. */
     @ExceptionHandler(Exception.class)
     ResponseEntity<ApiError> handleUnexpected(Exception ex) {
+        // The error log line is also what Sentry picks up (when SENTRY_DSN is set).
         log.error("Unhandled error", ex);
         return error(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong. Please try again.");
     }

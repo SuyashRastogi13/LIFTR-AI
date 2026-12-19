@@ -16,6 +16,10 @@ const ResetPassword = lazy(() => import('./pages/ResetPassword'))
 const Meals = lazy(() => import('./pages/Meals'))
 const Admin = lazy(() => import('./pages/Admin'))
 const Achievements = lazy(() => import('./pages/Achievements'))
+const Privacy = lazy(() => import('./pages/Privacy'))
+const Terms = lazy(() => import('./pages/Terms'))
+const Unsubscribe = lazy(() => import('./pages/Unsubscribe'))
+const Suggestions = lazy(() => import('./pages/Suggestions'))
 const Nutrition = lazy(() => import('./pages/Nutrition'))
 const Onboarding = lazy(() => import('./pages/Onboarding'))
 const Plans = lazy(() => import('./pages/Plans'))
@@ -37,6 +41,9 @@ export default function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="/terms" element={<Terms />} />
+          <Route path="/unsubscribe" element={<Unsubscribe />} />
           <Route path="/onboarding" element={<Onboarding />} />
 
           {/* Logged-in pages: AppLayout checks the login and draws the sidebar */}
@@ -52,6 +59,7 @@ export default function App() {
             <Route path="/meals" element={<Meals />} />
             <Route path="/admin" element={<Admin />} />
             <Route path="/achievements" element={<Achievements />} />
+            <Route path="/suggestions" element={<Suggestions />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />

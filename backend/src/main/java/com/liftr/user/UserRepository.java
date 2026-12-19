@@ -16,4 +16,9 @@ public interface UserRepository extends JpaRepository<User, Long> {
     long countByCreatedAtAfter(java.time.Instant since);
 
     java.util.List<User> findTop200ByOrderByCreatedAtDesc();
+
+    /** One SQL DELETE; the database's ON DELETE CASCADE removes the user's logs, plans and chats with it. */
+    @org.springframework.data.jpa.repository.Modifying(flushAutomatically = true, clearAutomatically = true)
+    @org.springframework.data.jpa.repository.Query("delete from User u where u.id = :id")
+    int deleteWithEverything(@org.springframework.data.repository.query.Param("id") Long id);
 }

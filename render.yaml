@@ -45,3 +45,7 @@ services:
         sync: false
       - key: MAIL_FROM             # the sender email you verified in Brevo
         sync: false
+      - key: SENTRY_DSN            # error tracking from your free sentry.io project; optional
+        sync: false
+      - key: SENTRY_FRONTEND_DSN   # optional separate Sentry project for the website
+        sync: false

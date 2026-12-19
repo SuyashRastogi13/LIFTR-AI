@@ -29,7 +29,8 @@ public class SecurityConfig {
             "style-src 'self' 'unsafe-inline'",
             "img-src 'self' data: blob:",
             "font-src 'self' data:",
-            "connect-src 'self'",
+            // Sentry error reports go to *.ingest.sentry.io (only when a DSN is set).
+            "connect-src 'self' https://*.sentry.io",
             "worker-src 'self'",
             "manifest-src 'self'",
             "object-src 'none'",
@@ -70,6 +71,8 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .requestMatchers("/api/auth/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/email/unsubscribe").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/public/config").permitAll()
                 .requestMatchers("/actuator/health", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                 .requestMatchers("/error").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")

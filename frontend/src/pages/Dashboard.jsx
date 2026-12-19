@@ -1,9 +1,10 @@
-import { Activity, ArrowRight, Bot, Droplets, Dumbbell, LineChart as LineIcon, Plus, Scale, Utensils } from 'lucide-react'
+import { Activity, ArrowRight, Bot, Droplets, Dumbbell, FileDown, LineChart as LineIcon, Plus, Scale, Utensils } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { errorMessage } from '../api/client'
-import { achievementsApi, dashboardApi } from '../api/endpoints'
+import { achievementsApi, dashboardApi, exportApi } from '../api/endpoints'
+import { saveBlob, summaryFileName } from '../utils/download'
 import ChartCard from '../components/ChartCard'
 import { useChart } from '../components/chartTheme'
 import CalorieHeatmap from '../components/CalorieHeatmap'
@@ -11,6 +12,7 @@ import DashboardCard from '../components/DashboardCard'
 import LevelCard from '../components/LevelCard'
 import MonthlyExportPrompt from '../components/MonthlyExportPrompt'
 import WeekBars from '../components/WeekBars'
+import WelcomeTour from '../components/WelcomeTour'
 import ProgressRing from '../components/ProgressRing'
 import { Card, CardTitle, EmptyState, ErrorMessage, IconTile, LoadingSpinner, ProgressBar } from '../components/ui'
 import { grams, kcal, kg, longDate, ml, num, shortDate, signed, time, titleCase } from '../utils/format'
@@ -24,6 +26,20 @@ export default function Dashboard() {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const [level, setLevel] = useState(null)
+  const [saving, setSaving] = useState(false)
+  const [summaryError, setSummaryError] = useState('')
+
+  const downloadSummary = async () => {
+    setSaving(true)
+    setSummaryError('')
+    try {
+      saveBlob(await exportApi.monthPdf(), summaryFileName())
+    } catch {
+      setSummaryError('The summary couldn’t be made just now. Try again in a minute.')
+    } finally {
+      setSaving(false)
+    }
+  }
 
   const load = useCallback(() => {
     setError('')
@@ -52,6 +68,7 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
+      <WelcomeTour />
       <MonthlyExportPrompt />
       {/* Today panel: the one bold element on the page. Rings fill as the day's logs add up. */}
       <div className="grid gap-4 lg:grid-cols-3">
@@ -69,6 +86,10 @@ export default function Dashboard() {
             <div className="flex flex-wrap gap-2">
               <Link to="/nutrition" className="inline-flex h-10 items-center gap-2 rounded-xl bg-white px-4 text-sm font-medium text-emerald-900 hover:bg-emerald-50"><Plus className="h-4 w-4" />Log food</Link>
               <Link to="/workouts" className="inline-flex h-10 items-center gap-2 rounded-xl bg-white/12 px-4 text-sm font-medium text-white hover:bg-white/20"><Dumbbell className="h-4 w-4" />Log workout</Link>
+              <button type="button" onClick={downloadSummary} disabled={saving} title="A PDF of this month so far, from the 1st to today"
+                className="inline-flex h-10 items-center gap-2 rounded-xl bg-white/12 px-4 text-sm font-medium text-white hover:bg-white/20 disabled:opacity-60">
+                <FileDown className="h-4 w-4" />{saving ? 'Preparing…' : 'Download summary'}
+              </button>
             </div>
           </div>
           <div className="relative mt-7 grid grid-cols-3 gap-3 sm:gap-6">
@@ -99,6 +120,7 @@ export default function Dashboard() {
         </div>
       </div>
 
+      {summaryError && <ErrorMessage message={summaryError} />}
       {level && <LevelCard data={level} link />}
 
       <div className="grid gap-6 lg:grid-cols-3">

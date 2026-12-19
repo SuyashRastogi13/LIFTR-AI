@@ -42,6 +42,10 @@ public class User {
     @Column(name = "monthly_export")
     private Boolean monthlyExport;
 
+    /** False after "Unsubscribe" or turning emails off in Settings. Password resets still go out. */
+    @Column(name = "email_updates", nullable = false)
+    private boolean emailUpdates = true;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;

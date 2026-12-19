@@ -1,4 +1,4 @@
-import { Apple, Droplets, Dumbbell, Pencil, Plus, ShieldCheck, Trash2, UserPlus, Users, Utensils } from 'lucide-react'
+import { Apple, Droplets, Dumbbell, Lightbulb, Pencil, Plus, ShieldCheck, Trash2, UserPlus, Users, Utensils } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { errorMessage, fieldErrors } from '../api/client'
 import { adminApi } from '../api/endpoints'
@@ -201,6 +201,57 @@ function UsersTab() {
   )
 }
 
+const CATEGORY = { IDEA: ['Idea', 'bg-brand-400/12 text-brand-400'], PROBLEM: ['Problem', 'bg-energy/12 text-energy'], OTHER: ['Other', 'bg-water/12 text-water'] }
+
+/** Every suggestion users sent, newest first, with the email they registered with. */
+function SuggestionsTab() {
+  const [items, setItems] = useState(null)
+  const [error, setError] = useState('')
+  const [toDelete, setToDelete] = useState(null)
+  const [deleting, setDeleting] = useState(false)
+
+  const load = useCallback(() => {
+    setError('')
+    adminApi.suggestions().then(setItems).catch((e) => setError(errorMessage(e)))
+  }, [])
+  useEffect(load, [load])
+
+  const confirmDelete = async () => {
+    setDeleting(true)
+    try {
+      await adminApi.deleteSuggestion(toDelete.id)
+      setToDelete(null)
+      load()
+    } catch (e) {
+      setError(errorMessage(e))
+    } finally {
+      setDeleting(false)
+    }
+  }
+
+  if (error) return <ErrorMessage message={error} onRetry={load} />
+  if (!items) return <LoadingSpinner />
+  if (items.length === 0) return <EmptyState icon={Lightbulb} title="No suggestions yet" text="When people send ideas or report problems from the Suggestions page, they show up here." />
+  return (
+    <div className="space-y-3">
+      {items.map((s) => (
+        <Card key={s.id} className="p-4">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className={`rounded-full px-2 py-0.5 font-medium ${CATEGORY[s.category]?.[1]}`}>{CATEGORY[s.category]?.[0] ?? s.category}</span>
+            <span className="font-medium text-ink-100">{s.userName}</span>
+            <a href={`mailto:${s.userEmail}`} className="text-brand-400 hover:underline">{s.userEmail}</a>
+            <span className="text-ink-400">{new Date(s.createdAt).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
+            <button onClick={() => setToDelete(s)} className="ml-auto rounded-lg p-1.5 text-ink-400 hover:bg-red-500/15 hover:text-red-300" aria-label="Delete suggestion"><Trash2 className="h-4 w-4" /></button>
+          </div>
+          <p className="mt-2 whitespace-pre-wrap text-sm text-ink-200">{s.message}</p>
+        </Card>
+      ))}
+      <ConfirmationDialog open={Boolean(toDelete)} title="Delete this suggestion?" loading={deleting}
+        message="It will be removed for good." onConfirm={confirmDelete} onCancel={() => setToDelete(null)} />
+    </div>
+  )
+}
+
 export default function Admin() {
   const { user } = useAuth()
   const [tab, setTab] = useState('foods')
@@ -218,7 +269,7 @@ export default function Admin() {
 
   return (
     <div className="space-y-6">
-      <PageHeader icon={ShieldCheck} tone="train" title="Admin" subtitle="Manage the shared food list and who can run this app." />
+      <PageHeader icon={ShieldCheck} tone="train" title="Admin" subtitle="Manage the food list, who can run this app, and read suggestions." />
       <ErrorMessage message={error} />
       {stats && (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -228,8 +279,8 @@ export default function Admin() {
           <DashboardCard icon={Droplets} tone="water" label="Water entries" value={num(stats.waterEntries)} sub="all users" />
         </div>
       )}
-      <Tabs value={tab} onChange={setTab} options={[{ value: 'foods', label: 'Food list' }, { value: 'users', label: 'Users' }]} />
-      {tab === 'foods' ? <FoodsTab /> : <UsersTab />}
+      <Tabs value={tab} onChange={setTab} options={[{ value: 'foods', label: 'Food list' }, { value: 'users', label: 'Users' }, { value: 'suggestions', label: 'Suggestions' }]} />
+      {tab === 'foods' ? <FoodsTab /> : tab === 'users' ? <UsersTab /> : <SuggestionsTab />}
     </div>
   )
 }

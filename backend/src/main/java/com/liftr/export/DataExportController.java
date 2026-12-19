@@ -29,4 +29,14 @@ public class DataExportController {
                         ContentDisposition.attachment().filename("liftr-ai-my-data.pdf").build().toString())
                 .body(exportService.buildPdf(me.id()));
     }
+
+    /** "Download summary": this month so far, the same PDF the month-end email sends. */
+    @GetMapping("/pdf/month")
+    public ResponseEntity<byte[]> monthSoFar(@AuthenticationPrincipal AuthUser me) {
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.attachment().filename("liftr-ai-summary.pdf").build().toString())
+                .body(exportService.buildCurrentMonthPdf(me.id()));
+    }
 }

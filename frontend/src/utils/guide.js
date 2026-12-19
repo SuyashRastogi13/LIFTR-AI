@@ -40,6 +40,8 @@ export const TOPICS = [
     answer: 'You earn XP for every workout, new personal record, weigh-in, and day you log food, hit protein or reach your water goal. Your level, streak and badges are on the Achievements page.', to: '/achievements', label: 'Open Achievements' },
   { id: 'timer', keys: ['rest timer', 'timer', 'rest between sets', 'rest time', 'stopwatch'],
     answer: 'The rest timer is on the Plans page and inside the Log workout form. Pick 60, 90, 120 or 180 seconds and it beeps when rest is over.', to: '/plans', label: 'Open Plans' },
+  { id: 'suggestions', keys: ['suggest', 'suggestion', 'feedback', 'idea', 'feature request', 'report', 'bug', 'problem', 'complaint'],
+    answer: 'Send ideas or report a problem on the Suggestions page. The team reads every one.', to: '/suggestions', label: 'Open Suggestions' },
   { id: 'targets', keys: ['target', 'goal calories', 'protein target', 'macro', 'carbs', 'change goal', 'tdee', 'bmr', 'bmi'],
     answer: 'Your calorie, protein, carb and fat targets are in Settings under Targets. You can see how they were worked out and set your own.', to: '/settings?tab=targets', label: 'Open Targets' },
   { id: 'profile', keys: ['profile', 'age', 'height', 'name', 'diet preference', 'vegetarian', 'vegan', 'activity level', 'experience', 'my goal', 'diet'],
