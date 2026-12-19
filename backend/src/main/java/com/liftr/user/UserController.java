@@ -2,6 +2,7 @@ package com.liftr.user;
 
 import com.liftr.common.security.AuthUser;
 import com.liftr.user.dto.ChangePasswordRequest;
+import com.liftr.user.dto.MonthlyExportRequest;
 import com.liftr.user.dto.UserResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -22,6 +23,12 @@ public class UserController {
     @GetMapping("/me")
     public UserResponse me(@AuthenticationPrincipal AuthUser user) {
         return userService.getMe(user.id());
+    }
+
+    /** Opt in or out of the monthly data PDF email. */
+    @PutMapping("/me/monthly-export")
+    public UserResponse monthlyExport(@AuthenticationPrincipal AuthUser user, @Valid @RequestBody MonthlyExportRequest request) {
+        return userService.setMonthlyExport(user.id(), request);
     }
 
     @PutMapping("/change-password")

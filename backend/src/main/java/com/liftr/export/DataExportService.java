@@ -35,6 +35,8 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.YearMonth;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -74,26 +76,55 @@ public class DataExportService {
     /** Times in the PDF use this zone (the app's users are in India by default). */
     private final ZoneId zone = ZoneId.of("Asia/Kolkata");
 
+    /** Everything the user has ever stored. */
     @Transactional(readOnly = true)
     public byte[] buildPdf(Long userId) {
+        return build(userId, null);
+    }
+
+    /**
+     * One month: logs from the 1st to the last day of that month (India time),
+     * plus the current profile, targets and plans.
+     */
+    @Transactional(readOnly = true)
+    public byte[] buildPdf(Long userId, YearMonth month) {
+        return build(userId, month);
+    }
+
+    private byte[] build(Long userId, YearMonth month) {
         User user = userRepository.findById(userId).orElseThrow(() -> new NotFoundException("User not found"));
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         Document doc = new Document(PageSize.A4, 36, 36, 40, 40);
         PdfWriter.getInstance(doc, out);
         doc.open();
 
-        doc.add(new Paragraph("LIFTR AI: your data", TITLE));
+        String title = month == null ? "LIFTR AI: your data"
+                : "LIFTR AI: your data for " + month.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH));
+        doc.add(new Paragraph(title, TITLE));
         doc.add(new Paragraph(user.getFullName() + " · " + user.getEmail(), BOLD));
         doc.add(new Paragraph("Exported " + DATE_TIME.format(clock.instant().atZone(zone))
-                + " (India time). Everything LIFTR AI has stored for your account.", MUTED));
+                + " (India time). " + (month == null ? "Everything LIFTR AI has stored for your account."
+                : "Logs from " + DATE.format(month.atDay(1)) + " to " + DATE.format(month.atEndOfMonth())
+                + ", with your current profile, targets and plans."), MUTED));
+
+        LocalDate from = month == null ? null : month.atDay(1);
+        LocalDate to = month == null ? null : month.atEndOfMonth();
+        Instant start = from == null ? null : from.atStartOfDay(zone).toInstant();
+        Instant end = to == null ? null : to.plusDays(1).atStartOfDay(zone).toInstant();
 
         profile(doc, user);
-        food(doc, foodEntryRepository.findByUserIdOrderByConsumedAtAsc(userId));
-        workouts(doc, workoutRepository.findByUserIdOrderByWorkoutDateAscIdAsc(userId));
+        food(doc, month == null ? foodEntryRepository.findByUserIdOrderByConsumedAtAsc(userId)
+                : foodEntryRepository.findByUserIdAndConsumedAtGreaterThanEqualAndConsumedAtLessThanOrderByConsumedAtAsc(userId, start, end));
+        workouts(doc, month == null ? workoutRepository.findByUserIdOrderByWorkoutDateAscIdAsc(userId)
+                : workoutRepository.findByUserIdAndWorkoutDateBetweenOrderByWorkoutDateAsc(userId, from, to));
         plans(doc, planRepository.findByUserIdOrderByActiveDescUpdatedAtDesc(userId));
-        water(doc, waterEntryRepository.findByUserIdOrderByConsumedAtAsc(userId));
-        progress(doc, progressRepository.findByUserIdOrderByEntryDateAsc(userId));
-        chats(doc, conversationRepository.findByUserIdOrderByCreatedAtAsc(userId));
+        water(doc, month == null ? waterEntryRepository.findByUserIdOrderByConsumedAtAsc(userId)
+                : waterEntryRepository.findByUserIdAndConsumedAtGreaterThanEqualAndConsumedAtLessThanOrderByConsumedAtAsc(userId, start, end));
+        progress(doc, month == null ? progressRepository.findByUserIdOrderByEntryDateAsc(userId)
+                : progressRepository.findByUserIdAndEntryDateBetweenOrderByEntryDateAsc(userId, from, to));
+        chats(doc, conversationRepository.findByUserIdOrderByCreatedAtAsc(userId).stream()
+                .filter(c -> month == null || (!c.getCreatedAt().isBefore(start) && c.getCreatedAt().isBefore(end)))
+                .toList());
 
         doc.close();
         return out.toByteArray();

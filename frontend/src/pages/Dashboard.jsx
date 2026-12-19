@@ -8,6 +8,7 @@ import ChartCard from '../components/ChartCard'
 import { useChart } from '../components/chartTheme'
 import CalorieHeatmap from '../components/CalorieHeatmap'
 import DashboardCard from '../components/DashboardCard'
+import MonthlyExportPrompt from '../components/MonthlyExportPrompt'
 import WeekBars from '../components/WeekBars'
 import ProgressRing from '../components/ProgressRing'
 import { Card, CardTitle, EmptyState, ErrorMessage, IconTile, LoadingSpinner, ProgressBar } from '../components/ui'
@@ -48,6 +49,7 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
+      <MonthlyExportPrompt />
       {/* Today panel: the one bold element on the page. Rings fill as the day's logs add up. */}
       <div className="grid gap-4 lg:grid-cols-3">
         <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-hero-from to-hero-to p-6 text-white shadow-lg shadow-emerald-950/10 sm:p-7 lg:col-span-2">

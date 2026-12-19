@@ -10,7 +10,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.time.Clock;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.YearMonth;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -21,6 +22,8 @@ import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -50,32 +53,50 @@ class DataExportTest extends IntegrationTest {
         mvc.perform(get("/api/export/pdf")).andExpect(status().isUnauthorized());
     }
 
-    private DataExportJob job(String date) {
-        return new DataExportJob(userRepository, exportService, mailSender, jdbc, clock, date, "2027-01-17", "https://example.test");
+    private DataExportJob job() {
+        return new DataExportJob(userRepository, exportService, mailSender, jdbc, clock, true, "https://example.test");
     }
 
     @Test
-    void jobEmailsEachUserOnceFromTheDate() throws Exception {
-        when(mailSender.isConfigured()).thenReturn(true);
-        jdbc.update("INSERT INTO data_export_log (user_id) SELECT id FROM users ON CONFLICT DO NOTHING");
-        userWithData();
-        String tomorrow = LocalDate.now(clock).plusDays(2).toString();
+    void sendsOnTheLastDayFrom8pmAndCatchesUpOnTheFirstTwoDays() {
+        assertThat(DataExportJob.dueMonth(LocalDateTime.of(2027, 1, 31, 19, 59))).isEmpty();
+        assertThat(DataExportJob.dueMonth(LocalDateTime.of(2027, 1, 31, 20, 0))).contains(YearMonth.of(2027, 1));
+        assertThat(DataExportJob.dueMonth(LocalDateTime.of(2027, 2, 28, 21, 0))).contains(YearMonth.of(2027, 2));
+        assertThat(DataExportJob.dueMonth(LocalDateTime.of(2027, 2, 2, 9, 0))).contains(YearMonth.of(2027, 1));
+        assertThat(DataExportJob.dueMonth(LocalDateTime.of(2027, 2, 3, 9, 0))).isEmpty();
+        assertThat(DataExportJob.dueMonth(LocalDateTime.of(2027, 1, 15, 22, 0))).isEmpty();
+    }
 
-        assertThat(job("").runIfDue()).isZero();          // off when no date is set
-        assertThat(job(tomorrow).runIfDue()).isZero();    // not yet
-        assertThat(job("2000-01-01").runIfDue()).isEqualTo(1);
+    @Test
+    void onlyUsersWhoSaidYesGetItAndOnlyOncePerMonth() throws Exception {
+        String yes = userWithData();
+        String no = userWithData();
+        String notAsked = userWithData();
+        mvc.perform(get("/api/users/me").header("Authorization", "Bearer " + notAsked))
+                .andExpect(jsonPath("$.monthlyExport").doesNotExist());
+        mvc.perform(withJson(auth(put("/api/users/me/monthly-export"), yes), Map.of("enabled", true)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.monthlyExport").value(true));
+        mvc.perform(withJson(auth(put("/api/users/me/monthly-export"), no), Map.of("enabled", false)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.monthlyExport").value(false));
+        // Ignore anyone else already in the test database.
+        jdbc.update("UPDATE users SET monthly_export = FALSE WHERE monthly_export IS TRUE AND email NOT IN "
+                + "(SELECT email FROM users ORDER BY id DESC LIMIT 3)");
+
+        YearMonth month = YearMonth.now(clock);
+        assertThat(job().sendFor(month)).isEqualTo(1);
         ArgumentCaptor<MailSender.Attachment> file = ArgumentCaptor.forClass(MailSender.Attachment.class);
         verify(mailSender).send(anyString(), anyString(), anyString(), isNull(), anyString(), file.capture());
         assertThat(new String(file.getValue().content(), 0, 5)).isEqualTo("%PDF-");
+        assertThat(file.getValue().fileName()).isEqualTo("liftr-ai-" + month + ".pdf");
 
-        assertThat(job("2000-01-01").runIfDue()).isZero(); // never twice
+        assertThat(job().sendFor(month)).isZero();               // never twice for the same month
+        assertThat(job().sendFor(month.plusMonths(1))).isEqualTo(1); // next month again
     }
 
     @Test
-    void jobWaitsWhenEmailIsNotSetUp() throws Exception {
+    void waitsWhenEmailIsNotSetUp() {
         when(mailSender.isConfigured()).thenReturn(false);
-        userWithData();
-        assertThat(job("2000-01-01").runIfDue()).isZero();
+        assertThat(job().runIfDue()).isZero();
         verify(mailSender, never()).send(any(), any(), any(), any(), any(), any());
     }
 }

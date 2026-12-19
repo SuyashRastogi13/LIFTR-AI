@@ -16,7 +16,7 @@ backend and PostgreSQL.
 | Area | What you can do |
 |------|-----------------|
 | **Account** | Register, log in (JWT), change password, and reset a forgotten password with a one-time email link. Five wrong passwords lock that email for 15 minutes. |
-| **Your data** | Download a PDF of everything you've logged from Settings. Before the free database expires, everyone is emailed their PDF automatically. |
+| **Your data** | Download a PDF of everything you've logged from Settings. Users who opt in get each month's PDF by email on the last day of the month. |
 | **Site guide** | A round help button in the corner answers “where do I…?” questions and jumps to the right page. It runs in the browser from a built-in list, with no AI key. |
 | **Onboarding** | Enter age, height, weight, sex, goal, activity level and experience. The app works out BMI, BMR (Mifflin-St Jeor), TDEE and daily calorie, protein, carb, fat and water targets. You can override the targets later. |
 | **Nutrition** | Search 58 common foods or add a custom one, log by meal and servings, edit or delete entries, see daily totals against targets and a 14-day chart. |
@@ -139,7 +139,7 @@ response shapes are in Swagger when running locally.
 | Area | Endpoints |
 |------|-----------|
 | Auth | `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password` |
-| User | `GET /api/users/me`, `GET`/`PUT /api/users/profile`, `PUT /api/users/change-password` |
+| User | `GET /api/users/me`, `GET`/`PUT /api/users/profile`, `PUT /api/users/change-password`, `PUT /api/users/me/monthly-export` |
 | Fitness | `GET /api/fitness/calculations`, `GET`/`PUT /api/fitness/targets` |
 | Nutrition | `GET /api/foods?query=`, `POST`/`PUT`/`DELETE /api/nutrition/entries`, `GET /api/nutrition/daily`, `GET /api/nutrition/history` |
 | Workouts | `GET /api/exercises`, `GET`/`POST`/`PUT`/`DELETE /api/workouts`, `GET /api/workouts/personal-records`, `GET /api/workouts/stats`, `GET /api/workouts/exercises/{id}/history` |

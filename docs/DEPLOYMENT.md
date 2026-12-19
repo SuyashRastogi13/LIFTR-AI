@@ -36,15 +36,18 @@ email ports, so LIFTR sends through Brevo's web API instead (free: 300 emails a 
 
 Without these, the site still works, but reset emails are only written to the Render log.
 
-## Data export before the free database expires
+## Monthly data PDF
 
 Every user can download a PDF of their data any time (Settings, then Account).
 
-On `DATA_EXPORT_DATE` (set to 2027-01-15 in `render.yaml`, day 28 of the free database), the app
-also emails every user their PDF, once each. It needs the Brevo settings above. Because the free
-server sleeps, `.github/workflows/keep-awake.yml` visits the site twice a day so the job runs;
-anyone it misses is tried again on the next wake-up. If you recreate the database, change
-`DATA_EXPORT_DATE` and `DATABASE_EXPIRES_ON` to match the new dates.
+Users are also asked once, on the Dashboard, whether they want a PDF of each month's data by
+email. Those who say yes get it on the last day of every month from 8 pm India time, covering the
+1st to the last day. They can switch it off in Settings. It needs the Brevo settings above.
+Because the free server sleeps, `.github/workflows/keep-awake.yml` wakes it at 9 am and 9 pm
+India time; if a month is missed, the first two days of the next month catch up. Each user
+gets each month once (`monthly_export_log`).
+
+This also keeps people's data safe when the free database expires after 30 days.
 
 ## Things to know about the free plan
 
@@ -80,7 +83,7 @@ In the extension's settings, set the API address and the website address to your
 | `GEMINI_API_KEY` | no | turns on AI |
 | `ADMIN_EMAILS` | no | comma-separated emails that get the Admin page |
 | `BREVO_API_KEY`, `MAIL_FROM` | no | send password reset emails through Brevo |
-| `DATA_EXPORT_DATE`, `DATABASE_EXPIRES_ON` | no | day to email everyone their data PDF, and the date shown in that email |
+| `MONTHLY_EXPORT_ENABLED` | no | default `true`; set `false` to stop the monthly emails |
 | `APP_BASE_URL` | no | site address used in reset links; Render's own address by default |
 | `AI_MODEL` | no | default `gemini-3.8-flash` |
 | `AI_TIMEOUT` | no | default `40s`; after this the coach answers from your logs |

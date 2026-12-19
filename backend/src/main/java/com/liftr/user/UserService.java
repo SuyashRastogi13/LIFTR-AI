@@ -3,6 +3,7 @@ package com.liftr.user;
 import com.liftr.common.exception.BadRequestException;
 import com.liftr.common.exception.NotFoundException;
 import com.liftr.user.dto.ChangePasswordRequest;
+import com.liftr.user.dto.MonthlyExportRequest;
 import com.liftr.user.dto.UserResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -38,6 +39,13 @@ public class UserService {
         }
         user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
         // No save() needed: inside a transaction, JPA writes changes to managed entities on commit ("dirty checking").
+    }
+
+    @Transactional
+    public UserResponse setMonthlyExport(Long userId, MonthlyExportRequest request) {
+        User user = getUser(userId);
+        user.setMonthlyExport(request.enabled());
+        return toResponse(user);
     }
 
     public UserResponse toResponse(User user) {

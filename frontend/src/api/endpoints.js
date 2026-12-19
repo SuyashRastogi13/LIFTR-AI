@@ -16,6 +16,7 @@ export const userApi = {
   getProfile: () => data(api.get('/api/users/profile')),
   saveProfile: (body) => data(api.put('/api/users/profile', body)),
   changePassword: (body) => data(api.put('/api/users/change-password', body)),
+  setMonthlyExport: (enabled) => data(api.put('/api/users/me/monthly-export', { enabled })),
 }
 
 export const fitnessApi = {

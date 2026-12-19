@@ -38,6 +38,10 @@ public class User {
     @Column(nullable = false, length = 20)
     private Role role = Role.USER;
 
+    /** Monthly data PDF by email: null = not asked yet, true = yes, false = no. */
+    @Column(name = "monthly_export")
+    private Boolean monthlyExport;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
