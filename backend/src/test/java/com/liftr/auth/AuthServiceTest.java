@@ -36,6 +36,7 @@ class AuthServiceTest {
     @Mock JwtService jwtService;
     @Mock LoginAttemptLimiter loginLimiter;
     @Mock com.liftr.common.config.AppProperties appProperties;
+    @Mock WelcomeEmailService welcomeEmail;
     @InjectMocks AuthService authService;
 
     @Test

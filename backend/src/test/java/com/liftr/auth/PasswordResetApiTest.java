@@ -21,6 +21,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class PasswordResetApiTest extends IntegrationTest {
 
     @MockitoBean MailSender mailSender;
+    @org.springframework.beans.factory.annotation.Autowired WelcomeEmailService welcomeEmail;
 
     private void register(String email) throws Exception {
         mvc.perform(withJson(post("/api/auth/register"),
@@ -31,7 +32,7 @@ class PasswordResetApiTest extends IntegrationTest {
         mvc.perform(withJson(post("/api/auth/forgot-password"), Map.of("email", email))).andExpect(status().isAccepted());
         ArgumentCaptor<String> text = ArgumentCaptor.forClass(String.class);
         // The email goes out on a background thread, so wait for it briefly.
-        verify(mailSender, timeout(3000).atLeastOnce()).send(eq(email), anyString(), anyString(), text.capture(), anyString());
+        verify(mailSender, timeout(3000).atLeastOnce()).send(eq(email), anyString(), eq("Reset your LIFTR AI password"), text.capture(), anyString());
         Matcher m = Pattern.compile("token=([A-Za-z0-9_-]+)").matcher(text.getValue());
         assertThat(m.find()).isTrue();
         return m.group(1);
@@ -57,7 +58,7 @@ class PasswordResetApiTest extends IntegrationTest {
     void unknownEmailGetsTheSameAnswerAndNoEmail() throws Exception {
         mvc.perform(withJson(post("/api/auth/forgot-password"), Map.of("email", "nobody-here@test.com")))
                 .andExpect(status().isAccepted());
-        verify(mailSender, after(300).never()).send(any(), any(), any(), any(), any());
+        verify(mailSender, after(300).never()).send(any(), any(), eq("Reset your LIFTR AI password"), any(), any());
     }
 
     @Test
@@ -77,6 +78,15 @@ class PasswordResetApiTest extends IntegrationTest {
             mvc.perform(withJson(post("/api/auth/forgot-password"), Map.of("email", "riya-limit@test.com")))
                     .andExpect(status().isAccepted());
         }
-        verify(mailSender, after(1000).times(3)).send(eq("riya-limit@test.com"), any(), any(), any(), any());
+        verify(mailSender, after(1000).times(3)).send(eq("riya-limit@test.com"), any(), eq("Reset your LIFTR AI password"), any(), any());
+    }
+
+    @Test
+    void welcomeEmailHasAPlainLink() {
+        // Sign-up sends it after the account is committed; tests roll back, so call it directly here.
+        welcomeEmail.send("welcome-me@test.com", "Riya Sharma");
+        ArgumentCaptor<String> html = ArgumentCaptor.forClass(String.class);
+        verify(mailSender).send(eq("welcome-me@test.com"), anyString(), eq("Welcome to LIFTR AI"), anyString(), html.capture());
+        assertThat(html.getValue()).contains("Hi Riya").contains("/dashboard").doesNotContain("<a ");
     }
 }
