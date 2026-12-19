@@ -52,8 +52,6 @@ export const TOPICS = [
     answer: 'In Settings, open Account. Press Download PDF for everything you’ve logged, or turn on the monthly email to get each month’s PDF on its last day.', to: '/settings?tab=account', label: 'Open Account' },
   { id: 'install', keys: ['install', 'app', 'phone', 'home screen', 'pwa', 'mobile'],
     answer: 'You can install LIFTR like an app. In Settings, open App & reminders for the steps on your computer or phone.', to: '/settings?tab=app', label: 'Open App settings' },
-  { id: 'extension', keys: ['extension', 'chrome', 'toolbar', 'browser'],
-    answer: 'The Chrome extension logs water and food from your toolbar. The steps to add it are in Settings under App & reminders.', to: '/settings?tab=app', label: 'Open App settings' },
   { id: 'theme', keys: ['dark', 'light', 'theme', 'night mode', 'colour', 'color'],
     answer: 'Switch between light and dark mode with the moon or sun button at the top of the menu, next to the LIFTR logo.' },
   { id: 'logout', keys: ['log out', 'logout', 'sign out', 'signout', 'exit'],

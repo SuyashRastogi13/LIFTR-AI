@@ -23,11 +23,6 @@ const SECTIONS = [
     'Except what you share on purpose: a “Share my progress” link shows your level, XP, streak, workout and record counts, badges and, if you choose, your first name, to anyone who has the link. It never shows your email, weight or logs. You can delete a share link at any time.',
     'The app runs on Render (web server and database). Google (AI replies), Brevo (emails) and Sentry (error reports) only get what each step above needs.',
   ]],
-  ['The browser extension', [
-    'The LIFTR AI extension uses the same account and server as this website.',
-    'It stores only your login token, your name and the server address, in the extension’s own storage on your device.',
-    'It doesn’t read the pages you visit or your browsing history.',
-  ]],
   ['Your choices', [
     'Download a PDF of this month so far from the Dashboard, or of all your data in Settings, then Account.',
     'Delete your account in Settings, then Account. This deletes your account and everything you logged, straight away.',
@@ -45,7 +40,7 @@ export default function Privacy() {
       <StandaloneHeader />
       <main className="mx-auto max-w-3xl px-6 pb-16">
         <h1 className="font-display text-3xl font-bold tracking-tight">Privacy policy</h1>
-        <p className="mt-2 text-sm text-ink-400">Last updated 19 December 2026. Covers the LIFTR AI website and browser extension. See also the <Link to="/terms" className="text-brand-400 hover:underline">terms of use</Link>.</p>
+        <p className="mt-2 text-sm text-ink-400">Last updated 19 December 2026. Covers the LIFTR AI website. See also the <Link to="/terms" className="text-brand-400 hover:underline">terms of use</Link>.</p>
         <div className="mt-8 space-y-8">
           {SECTIONS.map(([heading, items]) => (
             <section key={heading}>

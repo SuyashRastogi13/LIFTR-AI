@@ -35,7 +35,7 @@ export default function Terms() {
       <StandaloneHeader />
       <main className="mx-auto max-w-3xl px-6 pb-16">
         <h1 className="font-display text-3xl font-bold tracking-tight">Terms of use</h1>
-        <p className="mt-2 text-sm text-ink-400">Last updated 19 December 2026. Covers the LIFTR AI website and browser extension. See also the <Link to="/privacy" className="text-brand-400 hover:underline">privacy policy</Link>.</p>
+        <p className="mt-2 text-sm text-ink-400">Last updated 19 December 2026. Covers the LIFTR AI website. See also the <Link to="/privacy" className="text-brand-400 hover:underline">privacy policy</Link>.</p>
         <div className="mt-8 space-y-8">
           {SECTIONS.map(([heading, items]) => (
             <section key={heading}>

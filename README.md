@@ -48,7 +48,7 @@ backend and PostgreSQL.
 | **AI Coach** | Chat that uses your profile and last 7 days of logs, with saved chats you can reopen or delete, plus an AI plan generator that returns an editable draft. |
 | **Admin** | Users listed in `ADMIN_EMAILS` get an Admin page: app stats, suggestions, edit the shared food list, and make other users admins. |
 | **Reliability** | Optional Sentry error tracking (`SENTRY_DSN`), a daily encrypted database backup through GitHub Actions, and cookie-free visitor stats on the Admin page. |
-| **Install and extension** | Install LIFTR as an app (PWA) from the browser. A Chrome extension in `extension/` logs water or a food and shows today's totals from the toolbar. |
+| **Install as an app** | Install LIFTR as an app (PWA) from the browser on your computer or phone. |
 
 <table>
 <tr>
@@ -65,11 +65,10 @@ backend and PostgreSQL.
 </tr>
 <tr>
 <td><img src="docs/screenshots/coach.png" alt="AI Coach with saved chats"></td>
-<td><img src="docs/screenshots/extension.png" alt="Browser extension popup" width="260"></td>
+<td><img src="docs/screenshots/achievements.png" alt="Achievements page with XP, streak and badges"></td>
 </tr>
 <tr>
-<td><img src="docs/screenshots/achievements.png" alt="Achievements page with XP, streak and badges"></td>
-<td><img src="docs/screenshots/share-card.png" alt="Shareable progress card"></td>
+<td colspan="2" align="center"><img src="docs/screenshots/share-card.png" alt="Shareable progress card" width="600"></td>
 </tr>
 </table>
 
@@ -205,10 +204,9 @@ Step-by-step guide for Render (free plan): [docs/DEPLOYMENT.md](docs/DEPLOYMENT.
 
 - Food values are typical estimates; brands and recipes vary.
 - Water reminders work while LIFTR is open in a tab or installed as an app; they aren't push notifications.
-- The extension isn't on the Chrome Web Store; load it unpacked (see `extension/README.md`).
 - Rate limits are kept in memory, so they reset when the server restarts (fine for one instance).
 - The free Render plan sleeps when idle, so the first request after a break is slow.
 
 ## Ideas for later
 
-Exercise form checking with the phone camera (pose detection in the browser), barcode scanning, push notifications when the app is closed, and publishing the extension.
+Exercise form checking with the phone camera (pose detection in the browser), barcode scanning and push notifications when the app is closed.

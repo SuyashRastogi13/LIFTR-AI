@@ -15,7 +15,7 @@ What protects LIFTR AI, and what is still left to do.
 - **Headers**: Content Security Policy (scripts only from this site, no framing), HSTS, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: same-origin`, Permissions-Policy.
 - **Errors** never show stack traces. Swagger and API docs are off in production; Actuator only exposes `/actuator/health`.
 - **Secrets** come from environment variables only; none are in the Git history. The Docker image runs as a non-root user.
-- **CORS** allows only the site itself and the Chrome extension. Login uses a header token, not cookies, so other sites can't act as a signed-in user.
+- **CORS** allows only the site itself plus any origins listed in `CORS_ALLOWED_ORIGINS`. Login uses a header token, not cookies, so other sites can't act as a signed-in user.
 
 ## Known limits (fine for a student project, worth knowing)
 

@@ -2,7 +2,7 @@ import { Save, Settings as SettingsIcon } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { errorMessage, fieldErrors, tokenStore } from '../api/client'
 import { fitnessApi, userApi } from '../api/endpoints'
-import { ExtensionCard, InstallCard } from '../components/InstallCard'
+import { InstallCard } from '../components/InstallCard'
 import ExportCard from '../components/ExportCard'
 import ProfileForm from '../components/ProfileForm'
 import RemindersCard from '../components/RemindersCard'
@@ -193,7 +193,6 @@ export default function Settings() {
           <InstallCard />
           <RemindersCard />
           <WorkoutReminderCard />
-          <ExtensionCard />
         </div>
       )}
 

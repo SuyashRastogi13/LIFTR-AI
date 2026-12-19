@@ -115,11 +115,6 @@ pg_restore --clean --if-exists --no-owner --dbname "<External Database URL>" lif
   `AI provider call failed:`. It shows Google's reason (bad key, quota, overloaded).
 - Swagger is off in production on purpose; use it locally at http://localhost:8080/swagger-ui.html.
 
-## Browser extension
-
-In the extension's settings, set the API address and the website address to your Render URL.
-`CORS_ALLOWED_ORIGINS` is already `chrome-extension://*` in the Blueprint.
-
 ## Environment variables
 
 | Variable | Required | Notes |
