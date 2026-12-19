@@ -9,10 +9,13 @@ import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Date;
+import java.util.HexFormat;
 import java.util.Optional;
 
 /**
@@ -23,6 +26,8 @@ import java.util.Optional;
  */
 @Service
 public class JwtService {
+
+    private static final String STAMP_CLAIM = "pws";
 
     private final SecretKey key;
     private final Duration lifetime;
@@ -39,11 +44,23 @@ public class JwtService {
     }
 
     public String createToken(Long userId, String email, String role) {
+        return createToken(userId, email, role, null);
+    }
+
+    /**
+     * @param passwordStamp short fingerprint of the user's current password hash (see {@link #passwordStamp}).
+     *                      When the password changes, the stamp changes, so every older token stops working.
+     */
+    public String createToken(Long userId, String email, String role, String passwordStamp) {
         Instant now = clock.instant();
-        return Jwts.builder()
+        var builder = Jwts.builder()
                 .subject(String.valueOf(userId))
                 .claim("email", email)
-                .claim("role", role)
+                .claim("role", role);
+        if (passwordStamp != null) {
+            builder.claim(STAMP_CLAIM, passwordStamp);
+        }
+        return builder
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(now.plus(lifetime)))
                 .signWith(key)
@@ -54,8 +71,31 @@ public class JwtService {
         return lifetime.toSeconds();
     }
 
+    /** What a valid token says: who it is for, and the password stamp it was issued with (may be null). */
+    public record TokenData(AuthUser user, String passwordStamp) {
+    }
+
+    /**
+     * A short, one-way fingerprint of a password hash. It goes into each token so that
+     * changing or resetting the password logs out every other device. It is a hash of a
+     * hash, so it reveals nothing useful about the password.
+     */
+    public static String passwordStamp(String passwordHash) {
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256").digest(passwordHash.getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(digest, 0, 8);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     /** Returns the user if the token is valid and not expired; empty otherwise. */
     public Optional<AuthUser> parse(String token) {
+        return parseToken(token).map(TokenData::user);
+    }
+
+    /** Like {@link #parse}, but also returns the password stamp inside the token. */
+    public Optional<TokenData> parseToken(String token) {
         try {
             Claims claims = Jwts.parser()
                     .verifyWith(key)
@@ -64,8 +104,9 @@ public class JwtService {
                     .parseSignedClaims(token)
                     .getPayload();
             String role = claims.get("role", String.class);
-            return Optional.of(new AuthUser(Long.valueOf(claims.getSubject()), claims.get("email", String.class),
-                    "ADMIN".equals(role) ? "ADMIN" : "USER"));
+            AuthUser user = new AuthUser(Long.valueOf(claims.getSubject()), claims.get("email", String.class),
+                    "ADMIN".equals(role) ? "ADMIN" : "USER");
+            return Optional.of(new TokenData(user, claims.get(STAMP_CLAIM, String.class)));
         } catch (JwtException | IllegalArgumentException e) {
             return Optional.empty();
         }

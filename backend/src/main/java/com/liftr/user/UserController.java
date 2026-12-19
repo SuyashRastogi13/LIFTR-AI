@@ -1,5 +1,7 @@
 package com.liftr.user;
 
+import com.liftr.auth.AuthService;
+import com.liftr.auth.dto.AuthResponse;
 import com.liftr.common.security.AuthUser;
 import com.liftr.user.dto.ChangePasswordRequest;
 import com.liftr.user.dto.MonthlyExportRequest;
@@ -7,7 +9,6 @@ import com.liftr.user.dto.UserResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.*;
 public class UserController {
 
     private final UserService userService;
+    private final AuthService authService;
 
     /** @AuthenticationPrincipal gives us the user from the JWT; there is no user id in the URL. */
     @GetMapping("/me")
@@ -31,9 +33,13 @@ public class UserController {
         return userService.setMonthlyExport(user.id(), request);
     }
 
+    /**
+     * Changing the password signs out every other device (their tokens stop working).
+     * This device gets a new token in the reply, so it stays signed in.
+     */
     @PutMapping("/change-password")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void changePassword(@AuthenticationPrincipal AuthUser user, @Valid @RequestBody ChangePasswordRequest request) {
+    public AuthResponse changePassword(@AuthenticationPrincipal AuthUser user, @Valid @RequestBody ChangePasswordRequest request) {
         userService.changePassword(user.id(), request);
+        return authService.freshToken(user.id());
     }
 }

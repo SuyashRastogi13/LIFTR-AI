@@ -12,6 +12,9 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
+import org.springframework.security.web.header.writers.StaticHeadersWriter;
+import org.springframework.security.web.util.matcher.AnyRequestMatcher;
 
 /**
  * Security rules: which URLs are public, and where the JWT filter sits.
@@ -19,6 +22,20 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @Configuration
 @RequiredArgsConstructor
 public class SecurityConfig {
+
+    static final String CONTENT_SECURITY_POLICY = String.join("; ",
+            "default-src 'self'",
+            "script-src 'self'",
+            "style-src 'self' 'unsafe-inline'",
+            "img-src 'self' data: blob:",
+            "font-src 'self' data:",
+            "connect-src 'self'",
+            "worker-src 'self'",
+            "manifest-src 'self'",
+            "object-src 'none'",
+            "base-uri 'self'",
+            "form-action 'self'",
+            "frame-ancestors 'none'");
 
     private final JwtAuthFilter jwtAuthFilter;
     private final JsonAuthEntryPoint authEntryPoint;
@@ -34,6 +51,22 @@ public class SecurityConfig {
             .httpBasic(AbstractHttpConfigurer::disable)
             .formLogin(AbstractHttpConfigurer::disable)
             .exceptionHandling(e -> e.authenticationEntryPoint(authEntryPoint))
+            .headers(h -> h
+                // Content Security Policy: the browser only runs scripts that come from this
+                // site, so even if someone slipped HTML into a page it couldn't load or run
+                // anything that steals the login token. Inline styles stay allowed because
+                // the charts set style attributes.
+                .contentSecurityPolicy(csp -> csp.policyDirectives(CONTENT_SECURITY_POLICY))
+                // Links to other sites don't carry our URL (reset links have a token in them).
+                .referrerPolicy(r -> r.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.SAME_ORIGIN))
+                // Always use HTTPS for this site from now on. Render serves HTTPS and passes the
+                // request on as plain HTTP, so send it for every request; browsers ignore it on http://localhost.
+                .httpStrictTransportSecurity(hsts -> hsts
+                        .requestMatcher(AnyRequestMatcher.INSTANCE)
+                        .maxAgeInSeconds(31_536_000))
+                // Camera stays allowed for this site only (for a future form-check feature).
+                .addHeaderWriter(new StaticHeadersWriter("Permissions-Policy",
+                        "camera=(self), microphone=(), geolocation=(), payment=(), usb=()")))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .requestMatchers("/api/auth/**").permitAll()

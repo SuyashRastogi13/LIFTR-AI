@@ -65,8 +65,15 @@ public class AuthService {
         return toResponse(user);
     }
 
+    /** A fresh token for a signed-in user, e.g. after a password change made all older tokens invalid. */
+    @Transactional(readOnly = true)
+    public AuthResponse freshToken(Long userId) {
+        return toResponse(userService.getUser(userId));
+    }
+
     private AuthResponse toResponse(User user) {
-        String token = jwtService.createToken(user.getId(), user.getEmail(), user.getRole().name());
+        String token = jwtService.createToken(user.getId(), user.getEmail(), user.getRole().name(),
+                JwtService.passwordStamp(user.getPasswordHash()));
         return new AuthResponse(token, jwtService.lifetimeSeconds(), userService.toResponse(user));
     }
 

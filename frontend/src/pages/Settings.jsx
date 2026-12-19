@@ -1,6 +1,6 @@
 import { Settings as SettingsIcon } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
-import { errorMessage, fieldErrors } from '../api/client'
+import { errorMessage, fieldErrors, tokenStore } from '../api/client'
 import { fitnessApi, userApi } from '../api/endpoints'
 import { ExtensionCard, InstallCard } from '../components/InstallCard'
 import ExportCard from '../components/ExportCard'
@@ -105,7 +105,9 @@ function PasswordForm() {
     e.preventDefault()
     setErrors({}); setError(''); setSaved(false); setSaving(true)
     try {
-      await userApi.changePassword(form)
+      // Other devices are signed out; this one gets a new token so it stays signed in.
+      const res = await userApi.changePassword(form)
+      if (res?.token) tokenStore.set(res.token)
       setForm({ currentPassword: '', newPassword: '' })
       setSaved(true)
     } catch (err) {

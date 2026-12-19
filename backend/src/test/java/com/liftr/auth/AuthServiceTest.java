@@ -69,7 +69,7 @@ class AuthServiceTest {
 
         assertThatThrownBy(() -> authService.login(new LoginRequest("sam@example.com", "wrong")))
                 .isInstanceOf(BadCredentialsException.class);
-        verify(jwtService, never()).createToken(any(), any(), any());
+        verify(jwtService, never()).createToken(any(), any(), any(), any());
     }
 
     @Test

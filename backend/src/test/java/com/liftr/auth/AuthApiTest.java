@@ -75,7 +75,8 @@ class AuthApiTest extends IntegrationTest {
 
         mvc.perform(withJson(auth(put("/api/users/change-password"), token),
                         Map.of("currentPassword", "secret123", "newPassword", "newsecret456")))
-                .andExpect(status().isNoContent());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.token").isNotEmpty());
     }
 
     @Test

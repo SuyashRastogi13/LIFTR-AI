@@ -61,8 +61,8 @@ class AdminApiTest extends IntegrationTest {
         mvc.perform(withJson(auth(put("/api/admin/users/" + userId + "/role"), admin), Map.of("role", "ADMIN")))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.role").value("ADMIN"));
 
-        // The old token still says USER, so the filter blocks it until they log in again.
-        mvc.perform(auth(get("/api/admin/stats"), userToken)).andExpect(status().isForbidden());
+        // The role is read from the database on every request, so the promotion works at once.
+        mvc.perform(auth(get("/api/admin/stats"), userToken)).andExpect(status().isOk());
         assertThat(userId).isPositive();
     }
 
