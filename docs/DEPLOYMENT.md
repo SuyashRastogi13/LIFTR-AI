@@ -25,6 +25,17 @@ Because the site and the API share one address, there's no CORS setup and no API
 
 Every push to `main` redeploys automatically.
 
+## Password reset emails (optional)
+
+"Forgot password?" sends a one-time link by email. Render's free plan blocks normal
+email ports, so LIFTR sends through Brevo's web API instead (free: 300 emails a day).
+
+1. Sign up at brevo.com (free). Under **Senders**, add and verify the email address you want to send from (for example your Gmail).
+2. Under **SMTP & API**, then **API keys**, create a key.
+3. In Render, open **liftr-ai**, then **Environment**, and add `BREVO_API_KEY` (the key) and `MAIL_FROM` (the verified address). Save; Render redeploys.
+
+Without these, the site still works, but reset emails are only written to the Render log.
+
 ## Things to know about the free plan
 
 - **The free database expires 30 days after it's created.** Render emails you before then.
@@ -58,6 +69,8 @@ In the extension's settings, set the API address and the website address to your
 | `CORS_ALLOWED_ORIGINS` | yes | `chrome-extension://*`; add other sites comma-separated if needed |
 | `GEMINI_API_KEY` | no | turns on AI |
 | `ADMIN_EMAILS` | no | comma-separated emails that get the Admin page |
+| `BREVO_API_KEY`, `MAIL_FROM` | no | send password reset emails through Brevo |
+| `APP_BASE_URL` | no | site address used in reset links; Render's own address by default |
 | `AI_MODEL` | no | default `gemini-3.8-flash` |
 | `AI_TIMEOUT` | no | default `40s`; after this the coach answers from your logs |
 | `AI_REQUESTS_PER_HOUR` | no | default 20 per user |

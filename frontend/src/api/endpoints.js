@@ -7,6 +7,8 @@ const data = (p) => p.then((r) => r.data)
 export const authApi = {
   register: (body) => data(api.post('/api/auth/register', body)),
   login: (body) => data(api.post('/api/auth/login', body)),
+  forgotPassword: (email) => data(api.post('/api/auth/forgot-password', { email })),
+  resetPassword: (token, password) => data(api.post('/api/auth/reset-password', { token, password })),
 }
 
 export const userApi = {

@@ -42,6 +42,9 @@ export default function Login() {
           <Input type="password" autoComplete="current-password" required value={form.password}
             onChange={(e) => { const v = e.target.value; setForm((f) => ({ ...f, password: v })) }} />
         </Field>
+        <p className="-mt-2 text-right text-sm">
+          <Link to="/forgot-password" className="font-medium text-brand-400 hover:underline">Forgot password?</Link>
+        </p>
         <Button type="submit" size="lg" className="w-full" loading={submitting}>Log in</Button>
       </form>
     </AuthLayout>

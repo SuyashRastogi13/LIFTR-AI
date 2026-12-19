@@ -59,6 +59,13 @@ management:
         include: health
 
 app:
+  # Address of the website, used in password reset emails. On Render,
+  # RENDER_EXTERNAL_URL is set automatically to the service's own address.
+  base-url: ${APP_BASE_URL:${RENDER_EXTERNAL_URL:http://localhost:5173}}
+  mail:
+    # Brevo (free: 300 emails a day). Without these, emails go to the log.
+    brevo-api-key: ${BREVO_API_KEY:}
+    from: ${MAIL_FROM:}
   # Comma-separated emails that become admins when they sign up or log in.
   admin-emails: ${ADMIN_EMAILS:}
   cors:

@@ -1,0 +1,70 @@
+package com.liftr.common.mail;
+
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.MediaType;
+import org.springframework.web.client.RestClient;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Picks how email is sent.
+ *
+ * Render's free plan blocks the usual email ports (SMTP 465/587), so we send
+ * through Brevo's web API over normal HTTPS instead. Brevo's free plan allows
+ * 300 emails a day. Set BREVO_API_KEY and MAIL_FROM (a sender address you
+ * verified in Brevo). Without them, emails are written to the server log,
+ * which is fine for local development.
+ */
+@Slf4j
+@Configuration
+public class MailConfig {
+
+    @Bean
+    public MailSender mailSender(@Value("${app.mail.brevo-api-key:}") String apiKey,
+                                 @Value("${app.mail.from:}") String from,
+                                 @Value("${app.mail.from-name:LIFTR AI}") String fromName) {
+        if (apiKey.isBlank() || from.isBlank()) {
+            log.info("Email is not set up (BREVO_API_KEY / MAIL_FROM); emails will be written to the log");
+            return new MailSender() {
+                @Override
+                public void send(String toEmail, String toName, String subject, String text, String html) {
+                    log.info("Email not sent (no email service). To: {} | {}\n{}", toEmail, subject, text);
+                }
+
+                @Override
+                public boolean isConfigured() {
+                    return false;
+                }
+            };
+        }
+        RestClient client = RestClient.builder()
+                .baseUrl("https://api.brevo.com/v3")
+                .defaultHeader("api-key", apiKey)
+                .build();
+        return new MailSender() {
+            @Override
+            public void send(String toEmail, String toName, String subject, String text, String html) {
+                Map<String, Object> body = Map.of(
+                        "sender", Map.of("name", fromName, "email", from),
+                        "to", List.of(Map.of("email", toEmail, "name", toName)),
+                        "subject", subject,
+                        // Brevo takes one body type per email; HTML shows the link as a button-like link.
+                        "htmlContent", html);
+                client.post().uri("/smtp/email")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .body(body)
+                        .retrieve()
+                        .toBodilessEntity();
+            }
+
+            @Override
+            public boolean isConfigured() {
+                return true;
+            }
+        };
+    }
+}

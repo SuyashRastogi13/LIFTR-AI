@@ -11,6 +11,8 @@ const Dashboard = lazy(() => import('./pages/Dashboard'))
 const Hydration = lazy(() => import('./pages/Hydration'))
 const Landing = lazy(() => import('./pages/Landing'))
 const Login = lazy(() => import('./pages/Login'))
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword'))
+const ResetPassword = lazy(() => import('./pages/ResetPassword'))
 const Meals = lazy(() => import('./pages/Meals'))
 const Admin = lazy(() => import('./pages/Admin'))
 const Nutrition = lazy(() => import('./pages/Nutrition'))
@@ -32,6 +34,8 @@ export default function App() {
           <Route path="/" element={<Landing />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/onboarding" element={<Onboarding />} />
 
           {/* Logged-in pages: AppLayout checks the login and draws the sidebar */}

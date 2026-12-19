@@ -41,3 +41,7 @@ services:
         sync: false
       - key: ADMIN_EMAILS          # your own email, to get the Admin page
         sync: false
+      - key: BREVO_API_KEY         # for "forgot password" emails (free Brevo account); optional
+        sync: false
+      - key: MAIL_FROM             # the sender email you verified in Brevo
+        sync: false

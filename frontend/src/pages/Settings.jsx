@@ -6,6 +6,7 @@ import { ExtensionCard, InstallCard } from '../components/InstallCard'
 import ProfileForm from '../components/ProfileForm'
 import RemindersCard from '../components/RemindersCard'
 import { Button, Card, ErrorMessage, Field, Input, LoadingSpinner, PageHeader, Tabs } from '../components/ui'
+import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { num } from '../utils/format'
 
@@ -131,7 +132,11 @@ function PasswordForm() {
 
 export default function Settings() {
   const { refreshUser } = useAuth()
-  const [tab, setTab] = useState('profile')
+  // The tab lives in the URL (?tab=account), so links can open a tab directly.
+  const [params, setParams] = useSearchParams()
+  const TABS = ['profile', 'targets', 'app', 'account']
+  const tab = TABS.includes(params.get('tab')) ? params.get('tab') : 'profile'
+  const setTab = (t) => setParams(t === 'profile' ? {} : { tab: t }, { replace: true })
   const [profile, setProfile] = useState(null)
   const [calc, setCalc] = useState(null)
   const [targets, setTargets] = useState(null)
