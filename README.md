@@ -9,7 +9,19 @@ your own logs for advice.
 Built as a first-semester academic project with a React frontend, a Spring Boot
 backend and PostgreSQL.
 
+**Try it without signing up:** open the live site and press **Try as guest**. You get a private account with two weeks of sample data that disappears after 24 hours.
+
 ![Dashboard](docs/screenshots/dashboard.png)
+
+### Highlights
+
+- AI coach that reads your own food, workout and water logs (Google Gemini through Spring AI)
+- Calorie, protein and water targets worked out from your body stats, plus a creatine-aware water goal
+- Workouts, weekly plans, personal records, a rest timer and lift charts
+- XP, levels, day streaks and 14 badges, with a shareable progress card
+- Monthly PDF report by email, one-click unsubscribe, and delete-your-account
+- Guest mode, installable app (PWA), dark mode, admin panel and cookie-free visitor stats
+- Security first: JWT, per-user data checks, rate limits, strict security headers
 
 ## Features
 
@@ -18,7 +30,7 @@ backend and PostgreSQL.
 | **Account** | Register, log in (JWT), change password, and reset a forgotten password with a one-time email link. Five wrong passwords lock that email for 15 minutes. |
 | **Your data** | Download a summary of this month so far from the Dashboard, or everything from Settings. Users who opt in get each month's PDF by email on the last day of the month. Every email has a one-click unsubscribe link, and you can delete your account and all its data in Settings. |
 | **Guest mode** | “Try as guest” opens a private account with two weeks of sample data, no email needed. Guests can use every page; emails, share links, suggestions and password changes need a saved account, and the AI is limited to 5 requests an hour. Save it any time to keep the data; otherwise it's deleted after 24 hours. |
-| **New users** | A short walkthrough on the first visit to the Dashboard. Privacy policy and terms pages are linked from sign-up. |
+| **New users** | A short walkthrough on the first visit to the Dashboard. Privacy policy and terms pages are linked from sign-up. Support, Privacy, Terms and shared progress pages have a back button to the dashboard or home page. |
 | **Share progress** | Make a picture of your level, XP, streak and badges with a link anyone can open. Share it to WhatsApp, Telegram, Reddit, X, Facebook or LinkedIn, download the picture for Instagram, or paste the link in Discord, where the card shows as the preview. |
 | **Support page** | Optional tips through UPI (QR code and app link), a Stripe Payment Link or Buy Me a Coffee. Each shows only when its setting is filled in; payments never pass through the server. |
 | **Suggestions** | Send an idea or report a problem from the Suggestions page. Admins see each one with the sender's email. |
@@ -54,6 +66,10 @@ backend and PostgreSQL.
 <tr>
 <td><img src="docs/screenshots/coach.png" alt="AI Coach with saved chats"></td>
 <td><img src="docs/screenshots/extension.png" alt="Browser extension popup" width="260"></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/achievements.png" alt="Achievements page with XP, streak and badges"></td>
+<td><img src="docs/screenshots/share-card.png" alt="Shareable progress card"></td>
 </tr>
 </table>
 
@@ -172,9 +188,14 @@ Errors always come back in one shape:
 - The current user always comes from the token, never from the request. Records are loaded
   with "find by id and user", so another user's data returns 404.
 - All input is validated on the server, whatever the browser checks.
-- Login attempts and AI requests are rate-limited per user.
+- Login attempts and AI requests are rate-limited per user, and sign-up, login, password reset and guest accounts are limited per IP address.
+- Changing your password signs out your other devices, and roles are always read from the database, not the token.
+- Strict security headers: Content Security Policy, HSTS, no framing, `nosniff`, Referrer and Permissions policies.
+- Guest accounts can't send emails, create share links or change passwords, and are deleted after 24 hours.
 - In production (`prod` profile) every secret must be set or the app won't start, and Swagger is off.
 - Secrets live only in environment variables; `.env` files are git-ignored.
+
+More detail in [docs/SECURITY.md](docs/SECURITY.md).
 
 ## Deployment
 
@@ -190,4 +211,4 @@ Step-by-step guide for Render (free plan): [docs/DEPLOYMENT.md](docs/DEPLOYMENT.
 
 ## Ideas for later
 
-Barcode scanning, push notifications when the app is closed, and publishing the extension.
+Exercise form checking with the phone camera (pose detection in the browser), barcode scanning, push notifications when the app is closed, and publishing the extension.
