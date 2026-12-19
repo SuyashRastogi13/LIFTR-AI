@@ -116,7 +116,10 @@ public class PasswordResetService {
         String html = "<p>Hi " + HtmlUtils.htmlEscape(name) + ",</p>"
                 + "<p>Someone asked to reset the password for your LIFTR AI account. "
                 + "Open this link within 30 minutes to choose a new password:</p>"
-                + "<p><a href=\"" + HtmlUtils.htmlEscape(link) + "\">Choose a new password</a></p>"
+                // Plain text on purpose, not <a href>: the email service rewrites real links to pass
+                // through its click tracker, which can stop the link working. Mail apps still make it clickable.
+                + "<p style=\"font-size:15px;word-break:break-all\"><b>" + HtmlUtils.htmlEscape(link) + "</b></p>"
+                + "<p style=\"color:#666;font-size:13px\">If the link isn't clickable, copy it into your browser.</p>"
                 + "<p>If this wasn't you, ignore this email. Your password stays the same.</p>";
         try {
             mailSender.send(email, name, "Reset your LIFTR AI password", text, html);

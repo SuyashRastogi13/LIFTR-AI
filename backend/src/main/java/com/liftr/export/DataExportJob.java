@@ -134,7 +134,7 @@ public class DataExportJob {
                     + "meals, workouts, water, weight and measurements, and AI coach chats, plus your current profile, "
                     + "targets and plans.</p>"
                     + "<p>You get this because you turned on the monthly PDF. To stop it, open Settings, then Account, "
-                    + "at <a href=\"" + url + "\">" + url + "</a>.</p>";
+                    + "at " + url + ".</p>"; // plain text, so the email service doesn't rewrite it into a tracking link
             mailSender.send(user.getEmail(), user.getFullName(), "Your LIFTR AI data for " + monthName,
                     null, html, new MailSender.Attachment("liftr-ai-" + month + ".pdf", pdf));
             jdbc.update("INSERT INTO monthly_export_log (user_id, period) VALUES (?, ?) ON CONFLICT DO NOTHING",
