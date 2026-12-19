@@ -1,4 +1,4 @@
-import { Check, Coffee, Copy, CreditCard, Heart, Smartphone } from 'lucide-react'
+import { Coffee, CreditCard, Heart, Smartphone } from 'lucide-react'
 import QRCode from 'qrcode'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -20,10 +20,10 @@ function upiLink(id, name, amount) {
   return `${link}&cu=INR&tn=${encodeURIComponent('Support LIFTR AI')}`
 }
 
+/** The UPI ID is never written on the page: it is only inside the QR code and the app link. */
 function UpiCard({ id, name }) {
   const [amount, setAmount] = useState(99)
   const [qr, setQr] = useState('')
-  const [copied, setCopied] = useState(false)
   const link = upiLink(id, name, amount)
 
   useEffect(() => {
@@ -33,10 +33,6 @@ function UpiCard({ id, name }) {
       .catch(() => { if (alive) setQr('') })
     return () => { alive = false }
   }, [link])
-
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(id); setCopied(true); setTimeout(() => setCopied(false), 2000) } catch { /* the ID is shown, so it can be copied by hand */ }
-  }
 
   return (
     <Card accent="brand">
@@ -50,20 +46,13 @@ function UpiCard({ id, name }) {
           className={`rounded-full border px-3.5 py-1.5 text-sm font-medium ${amount === null ? 'border-brand-400 bg-brand-400/10 text-brand-400' : 'border-ink-600 text-ink-300 hover:border-ink-400'}`}>Any amount</button>
       </div>
       <div className="mt-5 flex flex-col items-center gap-5 sm:flex-row sm:items-start">
-        {qr ? <img src={qr} alt={`UPI QR code to pay ${amount ? `₹${amount}` : 'any amount'} to ${id}`} className="h-48 w-48 rounded-xl border border-ink-700 bg-white p-2" />
+        {qr ? <img src={qr} alt={`UPI QR code to pay ${amount ? `₹${amount}` : 'any amount'}${name ? ` to ${name}` : ''}`} className="h-48 w-48 rounded-xl border border-ink-700 bg-white p-2" />
           : <div className="grid h-48 w-48 place-items-center"><LoadingSpinner label="" /></div>}
         <div className="flex-1 space-y-3 text-sm">
           <p className="text-ink-300">On a computer, scan the code with your phone’s UPI app. On a phone, tap the button.</p>
           <a href={link} className="inline-flex h-10 items-center gap-2 rounded-xl bg-brand-400 px-4 font-medium text-white hover:bg-brand-300 dark:text-ink-950">
             <Smartphone className="h-4 w-4" />Pay {amount ? `₹${amount}` : ''} with a UPI app
           </a>
-          <div className="flex items-center gap-2">
-            <span className="text-ink-400">UPI ID</span>
-            <code className="rounded-lg bg-ink-800 px-2 py-1 text-ink-100">{id}</code>
-            <button type="button" onClick={copy} className="rounded-lg p-1.5 text-ink-300 hover:bg-ink-700 hover:text-ink-100" aria-label="Copy UPI ID">
-              {copied ? <Check className="h-4 w-4 text-brand-400" /> : <Copy className="h-4 w-4" />}
-            </button>
-          </div>
           {name && <p className="text-xs text-ink-400">Your app should show the name “{name}” before you pay.</p>}
         </div>
       </div>
