@@ -49,3 +49,11 @@ services:
         sync: false
       - key: SENTRY_FRONTEND_DSN   # optional separate Sentry project for the website
         sync: false
+      - key: SUPPORT_UPI_ID        # Support page: your UPI ID (optional)
+        sync: false
+      - key: SUPPORT_UPI_NAME      # Support page: name shown in UPI apps (optional)
+        sync: false
+      - key: SUPPORT_STRIPE_URL    # Support page: Stripe Payment Link (optional)
+        sync: false
+      - key: SUPPORT_COFFEE_URL    # Support page: Buy Me a Coffee page (optional)
+        sync: false

@@ -71,6 +71,12 @@ management:
         include: health
 
 app:
+  # "Support LIFTR AI" page. Each one is optional; unset ones are hidden.
+  support:
+    upi-id: ${SUPPORT_UPI_ID:}          # e.g. yourname@okaxis
+    upi-name: ${SUPPORT_UPI_NAME:}      # name shown in the UPI app
+    stripe-url: ${SUPPORT_STRIPE_URL:}  # a Stripe Payment Link, https://buy.stripe.com/...
+    coffee-url: ${SUPPORT_COFFEE_URL:}  # https://buymeacoffee.com/yourname
   sentry:
     # Optional separate Sentry project for the React website. Empty = use SENTRY_DSN.
     frontend-dsn: ${SENTRY_FRONTEND_DSN:}

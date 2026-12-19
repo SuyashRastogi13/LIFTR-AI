@@ -20,6 +20,7 @@ backend and PostgreSQL.
 | **Guest mode** | “Try as guest” opens a private account with two weeks of sample data, no email needed. Guests can use every page; emails, share links, suggestions and password changes need a saved account, and the AI is limited to 5 requests an hour. Save it any time to keep the data; otherwise it's deleted after 24 hours. |
 | **New users** | A short walkthrough on the first visit to the Dashboard. Privacy policy and terms pages are linked from sign-up. |
 | **Share progress** | Make a picture of your level, XP, streak and badges with a link anyone can open. Share it to WhatsApp, Telegram, Reddit, X, Facebook or LinkedIn, download the picture for Instagram, or paste the link in Discord, where the card shows as the preview. |
+| **Support page** | Optional tips through UPI (QR code and app link), a Stripe Payment Link or Buy Me a Coffee. Each shows only when its setting is filled in; payments never pass through the server. |
 | **Suggestions** | Send an idea or report a problem from the Suggestions page. Admins see each one with the sender's email. |
 | **XP and badges** | Earn XP for workouts, personal records, weigh-ins and days you log food, hit protein or reach your water goal. Level up, keep a day streak and collect 14 badges. XP is worked out from your logs, so it can't drift. |
 | **Training tools** | Lift progress chart per exercise, a rest timer that beeps between sets, and an optional reminder when a planned workout isn't logged. |
@@ -157,7 +158,7 @@ response shapes are in Swagger when running locally.
 | Export | `GET /api/export/pdf`, `GET /api/export/pdf/month` |
 | Suggestions | `POST /api/suggestions`, `GET /api/suggestions/mine` |
 | Sharing | `POST /api/shares`, `GET /api/shares/mine`, `DELETE /api/shares/{id}`, public: `GET /api/public/shares/{slug}`, `GET /api/public/shares/{slug}/image.png`, page `GET /s/{slug}` |
-| Public | `GET /api/public/config`, `POST /api/public/visit` |
+| Public | `GET /api/public/config`, `GET /api/public/support`, `POST /api/public/visit` |
 | Achievements | `GET /api/achievements` |
 | AI | `GET /api/ai/status`, `POST /api/ai/chat`, `GET`/`DELETE /api/ai/conversations[/{id}]`, `POST /api/ai/meal-ideas`, `POST /api/ai/workout-plan` |
 | Admin | `GET /api/admin/stats`, `GET /api/admin/users`, `PUT /api/admin/users/{id}/role`, `GET`/`POST`/`PUT`/`DELETE /api/admin/foods`, `GET /api/admin/suggestions`, `DELETE /api/admin/suggestions/{id}`, `GET /api/admin/visits` (ADMIN role only) |

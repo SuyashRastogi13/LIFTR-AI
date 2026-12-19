@@ -6,6 +6,7 @@ import ThemeToggle from '../components/ThemeToggle'
 import { IconTile } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { GuestButton } from '../components/Guest'
+import { useSupportOptions } from '../hooks/supportOptions'
 
 const FEATURES = [
   { icon: Utensils, tone: 'energy', title: 'Nutrition tracking', text: 'Log meals from a food database or your own recipes. Calories and macros add up against your targets.' },
@@ -17,6 +18,7 @@ const FEATURES = [
 ]
 
 export default function Landing() {
+  const support = useSupportOptions()
   const { user } = useAuth()
   if (user) return <Navigate to="/dashboard" replace />
 
@@ -65,7 +67,7 @@ export default function Landing() {
       <footer className="border-t border-ink-800 px-6 py-8 text-center text-xs text-ink-400">
         LIFTR AI gives general fitness information, not medical advice. Talk to a doctor before big changes to diet or training.
         <span className="mt-2 block">
-          <Link to="/privacy" className="underline hover:text-ink-200">Privacy policy</Link> · <Link to="/terms" className="underline hover:text-ink-200">Terms of use</Link>
+          {support?.enabled && <><Link to="/support" className="underline hover:text-ink-200">Support LIFTR AI</Link> · </>}<Link to="/privacy" className="underline hover:text-ink-200">Privacy policy</Link> · <Link to="/terms" className="underline hover:text-ink-200">Terms of use</Link>
         </span>
       </footer>
     </div>

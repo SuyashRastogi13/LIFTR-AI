@@ -22,6 +22,7 @@ const Terms = lazy(() => import('./pages/Terms'))
 const Unsubscribe = lazy(() => import('./pages/Unsubscribe'))
 const Suggestions = lazy(() => import('./pages/Suggestions'))
 const SharedProgress = lazy(() => import('./pages/SharedProgress'))
+const Support = lazy(() => import('./pages/Support'))
 const Nutrition = lazy(() => import('./pages/Nutrition'))
 const Onboarding = lazy(() => import('./pages/Onboarding'))
 const Plans = lazy(() => import('./pages/Plans'))
@@ -48,6 +49,7 @@ export default function App() {
           <Route path="/terms" element={<Terms />} />
           <Route path="/unsubscribe" element={<Unsubscribe />} />
           <Route path="/s/:slug" element={<SharedProgress />} />
+          <Route path="/support" element={<Support />} />
           <Route path="/onboarding" element={<Onboarding />} />
 
           {/* Logged-in pages: AppLayout checks the login and draws the sidebar */}

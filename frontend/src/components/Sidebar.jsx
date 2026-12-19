@@ -4,11 +4,13 @@ import { useAuth } from '../context/AuthContext'
 import Logo from './Logo'
 import ThemeToggle from './ThemeToggle'
 import { navItems } from './navItems'
+import { useSupportOptions } from '../hooks/supportOptions'
 
 export function NavList({ onNavigate }) {
   const { user } = useAuth()
   // Hiding the Admin link is only for tidiness; the backend is what actually blocks non-admins.
-  const items = navItems.filter((i) => !i.adminOnly || user?.role === 'ADMIN')
+  const support = useSupportOptions()
+  const items = navItems.filter((i) => (!i.adminOnly || user?.role === 'ADMIN') && (!i.supportOnly || support?.enabled))
   return (
     <nav className="flex flex-col gap-1" aria-label="Main">
       {items.map(({ to, label, icon: Icon }) => (

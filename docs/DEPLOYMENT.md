@@ -61,6 +61,23 @@ This also keeps people's data safe when the free database expires after 30 days.
 No personal data is sent: no IP addresses, cookies or request bodies, and link query strings
 are removed. Without `SENTRY_DSN`, Sentry is switched off and its browser code isn't loaded.
 
+## Support page (optional)
+
+The Support page (`/support`) shows only the options you set. Add any of these in Render:
+
+| Variable | Example | What it shows |
+|----------|---------|---------------|
+| `SUPPORT_UPI_ID` | `yourname@okaxis` | UPI QR code and a "Pay with a UPI app" button (₹49 to ₹499 or any amount) |
+| `SUPPORT_UPI_NAME` | `Your Name` | the name UPI apps show before paying |
+| `SUPPORT_STRIPE_URL` | `https://buy.stripe.com/...` | "Pay by card", for any country |
+| `SUPPORT_COFFEE_URL` | `https://buymeacoffee.com/yourname` | "Buy a coffee" |
+
+For Stripe, make a Payment Link in the Stripe dashboard (Payment Links > New, choose
+"Customers choose what to pay") and paste its link. Money never passes through LIFTR's
+server: UPI goes from the payer's app to your bank, and Stripe and Buy Me a Coffee run
+their own checkout. Values that don't look right are left out (the log says which).
+With none set, the Support link is hidden.
+
 ## Daily database backups
 
 `.github/workflows/db-backup.yml` runs every night at 03:00 India time. It dumps the
@@ -109,6 +126,7 @@ In the extension's settings, set the API address and the website address to your
 |----------|----------|-------|
 | `SPRING_PROFILES_ACTIVE` | yes | `prod` (set by the Blueprint) |
 | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD` | yes | filled from `liftr-db` by the Blueprint |
+| `SUPPORT_UPI_ID`, `SUPPORT_UPI_NAME`, `SUPPORT_STRIPE_URL`, `SUPPORT_COFFEE_URL` | no | Support page options; unset ones are hidden |
 | `SENTRY_DSN` | no | error tracking; empty switches it off |
 | `SENTRY_FRONTEND_DSN` | no | separate Sentry project for the website; defaults to `SENTRY_DSN` |
 | `DB_URL` | no | a full JDBC URL; overrides the host/port/name above (e.g. Neon) |
