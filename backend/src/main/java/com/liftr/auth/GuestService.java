@@ -68,7 +68,7 @@ public class GuestService {
         user.setMonthlyExport(false);
         userRepository.save(user);
         seed(user.getId(), zone);
-        return authService.freshToken(user.getId());
+        return authService.freshToken(user.getId(), false);
     }
 
     /** Turns a guest into a normal account, keeping everything they logged. */
@@ -89,7 +89,7 @@ public class GuestService {
         userRepository.flush();
         authService.promoteIfListedAdmin(user);
         welcomeEmail.sendAfterSignUp(user.getId(), user.getEmail(), user.getFullName());
-        return authService.freshToken(user.getId());
+        return authService.freshToken(user.getId(), false);
     }
 
     /** "Leave guest mode": deletes the guest and their sample data now. */

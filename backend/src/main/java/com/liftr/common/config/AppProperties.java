@@ -24,7 +24,8 @@ public record AppProperties(Jwt jwt, Cors cors, List<String> adminEmails) {
 
     public record Jwt(
             @NotBlank @Size(min = 32, message = "JWT secret must be at least 32 characters") String secret,
-            long expirationMinutes) {
+            long expirationMinutes,
+            long rememberMinutes) {
     }
 
     public record Cors(List<String> allowedOrigins) {

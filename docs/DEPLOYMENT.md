@@ -136,3 +136,4 @@ pg_restore --clean --if-exists --no-owner --dbname "<External Database URL>" lif
 | `AI_TIMEOUT` | no | default `40s`; after this the coach answers from your logs |
 | `AI_REQUESTS_PER_HOUR` | no | default 20 per user |
 | `JWT_EXPIRATION_MINUTES` | no | default 1440 (1 day) |
+| `JWT_REMEMBER_MINUTES` | no | default 43200 (30 days), used when "Remember me" is ticked |

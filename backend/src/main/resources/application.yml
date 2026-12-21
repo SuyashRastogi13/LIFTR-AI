@@ -99,6 +99,8 @@ app:
     # Local default only. Production must set JWT_SECRET (at least 32 characters).
     secret: ${JWT_SECRET:local-dev-secret-change-me-at-least-32-chars}
     expiration-minutes: ${JWT_EXPIRATION_MINUTES:1440}
+    # "Remember me" on the login page: stay signed in for 30 days on that device.
+    remember-minutes: ${JWT_REMEMBER_MINUTES:43200}
 
   ai:
     # Each user may send this many AI requests per hour (free-tier keys have small daily quotas).

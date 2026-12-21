@@ -42,7 +42,7 @@ public class UserController {
     @PutMapping("/change-password")
     public AuthResponse changePassword(@AuthenticationPrincipal AuthUser user, @Valid @RequestBody ChangePasswordRequest request) {
         userService.changePassword(user.id(), request);
-        return authService.freshToken(user.id());
+        return authService.freshToken(user.id(), user.remember());
     }
 
     /** Deletes the account and, through the database's ON DELETE CASCADE, every log that belongs to it. */

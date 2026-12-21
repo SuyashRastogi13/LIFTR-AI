@@ -59,10 +59,10 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         }
         return userRepository.findById(token.user().id())
                 .filter(u -> token.passwordStamp().equals(JwtService.passwordStamp(u.getPasswordHash())))
-                .map(JwtAuthFilter::toAuthUser);
+                .map(u -> toAuthUser(u, token.user().remember()));
     }
 
-    private static AuthUser toAuthUser(User u) {
-        return new AuthUser(u.getId(), u.getEmail(), u.getRole().name());
+    private static AuthUser toAuthUser(User u, boolean remember) {
+        return new AuthUser(u.getId(), u.getEmail(), u.getRole().name(), remember);
     }
 }

@@ -13,7 +13,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class JwtServiceTest {
 
     private static final AppProperties PROPS = new AppProperties(
-            new AppProperties.Jwt("test-secret-that-is-at-least-32-characters-long", 60), null, null);
+            new AppProperties.Jwt("test-secret-that-is-at-least-32-characters-long", 60, 0), null, null);
     private static final Instant NOW = Instant.parse("2026-12-18T10:00:00Z");
 
     private JwtService serviceAt(Instant instant) {
@@ -44,9 +44,18 @@ class JwtServiceTest {
     @Test
     void tokenSignedWithAnotherSecretIsRejected() {
         JwtService other = new JwtService(new AppProperties(
-                new AppProperties.Jwt("a-completely-different-secret-of-32-chars!!", 60), null, null),
+                new AppProperties.Jwt("a-completely-different-secret-of-32-chars!!", 60, 0), null, null),
                 Clock.fixed(NOW, ZoneOffset.UTC));
         assertThat(serviceAt(NOW).parse(other.createToken(1L, "x@y.com"))).isEmpty();
+    }
+
+    @Test
+    void rememberMeTokenLasts30Days() {
+        String token = serviceAt(NOW).createToken(42L, "a@b.com", "USER", "stamp", true);
+        assertThat(serviceAt(NOW.plus(Duration.ofDays(29))).parse(token))
+                .contains(new AuthUser(42L, "a@b.com", "USER", true));
+        assertThat(serviceAt(NOW.plus(Duration.ofDays(30)).plusSeconds(1)).parse(token)).isEmpty();
+        assertThat(serviceAt(NOW).lifetimeSeconds(true)).isEqualTo(30L * 24 * 3600);
     }
 
     @Test

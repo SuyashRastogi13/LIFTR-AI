@@ -66,6 +66,32 @@ class AuthApiTest extends IntegrationTest {
     }
 
     @Test
+    void rememberMeKeepsYouSignedInFor30Days() throws Exception {
+        mvc.perform(withJson(post("/api/auth/register"),
+                        Map.of("fullName", "Meera", "email", "meera@test.com", "password", "secret123")))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.expiresInSeconds").value(86400));
+
+        mvc.perform(withJson(post("/api/auth/login"), Map.of("email", "meera@test.com", "password", "secret123")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.expiresInSeconds").value(86400));
+
+        String body = mvc.perform(withJson(post("/api/auth/login"),
+                        Map.of("email", "meera@test.com", "password", "secret123", "rememberMe", true)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.expiresInSeconds").value(30L * 86400))
+                .andReturn().getResponse().getContentAsString();
+        String token = json.readTree(body).get("token").asText();
+
+        // The token works, and a password change on this device keeps the 30-day choice.
+        mvc.perform(auth(get("/api/users/me"), token)).andExpect(status().isOk());
+        mvc.perform(withJson(auth(put("/api/users/change-password"), token),
+                        Map.of("currentPassword", "secret123", "newPassword", "newsecret456")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.expiresInSeconds").value(30L * 86400));
+    }
+
+    @Test
     void changePasswordRequiresTheCurrentPassword() throws Exception {
         String token = registerUser();
 

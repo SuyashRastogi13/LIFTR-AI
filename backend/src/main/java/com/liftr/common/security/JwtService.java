@@ -28,14 +28,19 @@ import java.util.Optional;
 public class JwtService {
 
     private static final String STAMP_CLAIM = "pws";
+    private static final String REMEMBER_CLAIM = "rem";
+    private static final Duration DEFAULT_REMEMBER = Duration.ofDays(30);
 
     private final SecretKey key;
     private final Duration lifetime;
+    private final Duration rememberLifetime;
     private final Clock clock;
 
     public JwtService(AppProperties props, Clock clock) {
         this.key = Keys.hmacShaKeyFor(props.jwt().secret().getBytes(StandardCharsets.UTF_8));
         this.lifetime = Duration.ofMinutes(props.jwt().expirationMinutes());
+        long remember = props.jwt().rememberMinutes();
+        this.rememberLifetime = remember > 0 ? Duration.ofMinutes(remember) : DEFAULT_REMEMBER;
         this.clock = clock;
     }
 
@@ -52,6 +57,14 @@ public class JwtService {
      *                      When the password changes, the stamp changes, so every older token stops working.
      */
     public String createToken(Long userId, String email, String role, String passwordStamp) {
+        return createToken(userId, email, role, passwordStamp, false);
+    }
+
+    /**
+     * @param remember "Remember me": the token lasts {@code rememberLifetime} (30 days by default)
+     *                 instead of the normal lifetime (1 day). A password change still ends it at once.
+     */
+    public String createToken(Long userId, String email, String role, String passwordStamp, boolean remember) {
         Instant now = clock.instant();
         var builder = Jwts.builder()
                 .subject(String.valueOf(userId))
@@ -60,15 +73,22 @@ public class JwtService {
         if (passwordStamp != null) {
             builder.claim(STAMP_CLAIM, passwordStamp);
         }
+        if (remember) {
+            builder.claim(REMEMBER_CLAIM, true);
+        }
         return builder
                 .issuedAt(Date.from(now))
-                .expiration(Date.from(now.plus(lifetime)))
+                .expiration(Date.from(now.plus(remember ? rememberLifetime : lifetime)))
                 .signWith(key)
                 .compact();
     }
 
     public long lifetimeSeconds() {
         return lifetime.toSeconds();
+    }
+
+    public long lifetimeSeconds(boolean remember) {
+        return (remember ? rememberLifetime : lifetime).toSeconds();
     }
 
     /** What a valid token says: who it is for, and the password stamp it was issued with (may be null). */
@@ -105,7 +125,7 @@ public class JwtService {
                     .getPayload();
             String role = claims.get("role", String.class);
             AuthUser user = new AuthUser(Long.valueOf(claims.getSubject()), claims.get("email", String.class),
-                    "ADMIN".equals(role) ? "ADMIN" : "USER");
+                    "ADMIN".equals(role) ? "ADMIN" : "USER", Boolean.TRUE.equals(claims.get(REMEMBER_CLAIM, Boolean.class)));
             return Optional.of(new TokenData(user, claims.get(STAMP_CLAIM, String.class)));
         } catch (JwtException | IllegalArgumentException e) {
             return Optional.empty();

@@ -62,19 +62,23 @@ public class AuthService {
         }
         loginLimiter.recordSuccess(email);
         promoteIfListedAdmin(user);
-        return toResponse(user);
+        return toResponse(user, request.remember());
     }
 
     /** A fresh token for a signed-in user, e.g. after a password change made all older tokens invalid. */
     @Transactional(readOnly = true)
-    public AuthResponse freshToken(Long userId) {
-        return toResponse(userService.getUser(userId));
+    public AuthResponse freshToken(Long userId, boolean remember) {
+        return toResponse(userService.getUser(userId), remember);
     }
 
     private AuthResponse toResponse(User user) {
+        return toResponse(user, false);
+    }
+
+    private AuthResponse toResponse(User user, boolean remember) {
         String token = jwtService.createToken(user.getId(), user.getEmail(), user.getRole().name(),
-                JwtService.passwordStamp(user.getPasswordHash()));
-        return new AuthResponse(token, jwtService.lifetimeSeconds(), userService.toResponse(user));
+                JwtService.passwordStamp(user.getPasswordHash()), remember);
+        return new AuthResponse(token, jwtService.lifetimeSeconds(remember), userService.toResponse(user));
     }
 
     /** The first admin comes from ADMIN_EMAILS; after that, admins can promote others in the app. */

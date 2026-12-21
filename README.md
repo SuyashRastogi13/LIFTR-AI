@@ -27,7 +27,7 @@ backend and PostgreSQL.
 
 | Area | What you can do |
 |------|-----------------|
-| **Account** | Register, log in (JWT), change password, and reset a forgotten password with a one-time email link. Five wrong passwords lock that email for 15 minutes. |
+| **Account** | Register, log in (JWT) with an optional "Remember me" that keeps you signed in for 30 days, change password, and reset a forgotten password with a one-time email link. Five wrong passwords lock that email for 15 minutes. |
 | **Your data** | Download a summary of this month so far from the Dashboard, or everything from Settings. Users who opt in get each month's PDF by email on the last day of the month. Every email has a one-click unsubscribe link, and you can delete your account and all its data in Settings. |
 | **Guest mode** | “Try as guest” opens a private account with two weeks of sample data, no email needed. Guests can use every page; emails, share links, suggestions and password changes need a saved account, and the AI is limited to 5 requests an hour. Save it any time to keep the data; otherwise it's deleted after 24 hours. |
 | **New users** | A short walkthrough on the first visit to the Dashboard. Privacy policy and terms pages are linked from sign-up. Support, Privacy, Terms and shared progress pages have a back button to the dashboard or home page. |
